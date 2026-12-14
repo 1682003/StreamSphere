@@ -1,0 +1,41 @@
+Assessment 15 — Incident Simulation Results
+Timestamp: 2026-12-14 23:54:36
+
+Baseline:
+Frontend, backend, media-processing and Nginx returned HTTP 200.
+
+Latency baseline:
+Frontend: 260 ms
+Backend health: 79 ms
+Media health: 45 ms
+Nginx proxy: 397 ms
+
+Media outage:
+Controlled stop of media-processing service only.
+Database, Redis and persistent volumes were not stopped or deleted.
+
+Recovery:
+Media-processing service restarted and its container health returned healthy.
+Post-recovery HTTP checks:
+
+Service  Status
+-------  ------
+frontend    200
+backend     200
+media       200
+proxy       200
+
+
+
+
+Database health: healthy
+Redis health: healthy
+
+Regression tests:
+Backend npm test executed successfully.
+Python media-processing pytest executed successfully.
+
+Limitations:
+No real CDN, object-storage, or payment-provider outage was simulated.
+Those integrations remain mock/sandbox implementations.
+Latency values are local single-run observations, not load-test results.
