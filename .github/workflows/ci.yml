@@ -47,8 +47,8 @@ jobs:
       PORT: 4000
       DATABASE_URL: postgresql://streamsphere:streamsphere_ci_password@127.0.0.1:5432/streamsphere_test
       JWT_ACCESS_SECRET: ci-only-jwt-secret-not-for-production
-      INTEGRATION_SIGNING_SECRET: ci-only-signing-secret
-      INTEGRATION_WEBHOOK_SECRET: ci-only-webhook-secret
+      INTEGRATION_SIGNING_SECRET: ci-only-integration-signing-secret-2026
+      INTEGRATION_WEBHOOK_SECRET: ci-only-payment-webhook-secret-2026
       CORS_ORIGIN: http://127.0.0.1:3000
 
     steps:
