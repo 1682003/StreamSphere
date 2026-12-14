@@ -1,0 +1,848 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "StreamSphere Express API",
+    "version": "1.0.0",
+    "description": "Generated route inventory for the StreamSphere streaming backend. Generic response entries are documentation placeholders; consult implementation source for exact contracts."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4001",
+      "description": "Local Docker backend"
+    },
+    {
+      "url": "http://localhost:4000",
+      "description": "Local backend default port"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "GET /",
+        "description": "Implementation source: backend/src/routes/recommendations.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "get_",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /",
+        "description": "Implementation source: backend/src/routes/catalog.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/{id}": {
+      "get": {
+        "summary": "GET /:id",
+        "description": "Implementation source: backend/src/routes/catalog.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "get_id",
+        "tags": [
+          "API"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/{resource}": {
+      "get": {
+        "summary": "GET /:resource",
+        "description": "Implementation source: backend/src/routes/resources.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "get_resource",
+        "tags": [
+          "API"
+        ],
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/{resource}/{id}": {
+      "get": {
+        "summary": "GET /:resource/:id",
+        "description": "Implementation source: backend/src/routes/resources.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "get_resource_id",
+        "tags": [
+          "API"
+        ],
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/cdn/signed-url": {
+      "post": {
+        "summary": "POST /cdn/signed-url",
+        "description": "Implementation source: backend/src/routes/integrations.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_cdn_signed_url",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/history": {
+      "get": {
+        "summary": "GET /history",
+        "description": "Implementation source: backend/src/routes/playback.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "get_history",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "POST /login",
+        "description": "Implementation source: backend/src/routes/auth.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_login",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "summary": "POST /logout",
+        "description": "Implementation source: backend/src/routes/auth.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_logout",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "summary": "GET /me",
+        "description": "Implementation source: backend/src/routes/auth.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "get_me",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/notifications/email": {
+      "post": {
+        "summary": "POST /notifications/email",
+        "description": "Implementation source: backend/src/routes/integrations.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_notifications_email",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/payments/checkout": {
+      "post": {
+        "summary": "POST /payments/checkout",
+        "description": "Implementation source: backend/src/routes/integrations.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_payments_checkout",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/playlist-items/{playlistId}/{contentId}": {
+      "get": {
+        "summary": "GET /playlist-items/:playlistId/:contentId",
+        "description": "Implementation source: backend/src/routes/resources.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "get_playlist_items_playlistId_contentId",
+        "tags": [
+          ":contentId"
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/refresh": {
+      "post": {
+        "summary": "POST /refresh",
+        "description": "Implementation source: backend/src/routes/auth.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_refresh",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/register": {
+      "post": {
+        "summary": "POST /register",
+        "description": "Implementation source: backend/src/routes/auth.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_register",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/sessions": {
+      "get": {
+        "summary": "GET /sessions",
+        "description": "Implementation source: backend/src/routes/playback.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "get_sessions",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /sessions",
+        "description": "Implementation source: backend/src/routes/playback.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_sessions",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/sessions/{id}": {
+      "delete": {
+        "summary": "DELETE /sessions/:id",
+        "description": "Implementation source: backend/src/routes/playback.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "delete_sessions_id",
+        "tags": [
+          "API"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/sessions/{id}/progress": {
+      "put": {
+        "summary": "PUT /sessions/:id/progress",
+        "description": "Implementation source: backend/src/routes/playback.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "put_sessions_id_progress",
+        "tags": [
+          "progress"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/storage/upload-url": {
+      "post": {
+        "summary": "POST /storage/upload-url",
+        "description": "Implementation source: backend/src/routes/integrations.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_storage_upload_url",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/transcoding/jobs": {
+      "post": {
+        "summary": "POST /transcoding/jobs",
+        "description": "Implementation source: backend/src/routes/integrations.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_transcoding_jobs",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    },
+    "/webhooks/payment": {
+      "post": {
+        "summary": "POST /webhooks/payment",
+        "description": "Implementation source: backend/src/routes/integrations.js. Consult the route implementation for exact validation, authorization and response fields.",
+        "operationId": "post_webhooks_payment",
+        "tags": [
+          "API"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Request completed successfully."
+          },
+          "201": {
+            "description": "Resource created successfully."
+          },
+          "400": {
+            "description": "Validation error."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Insufficient permissions or entitlement."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        }
+      }
+    }
+  }
+}

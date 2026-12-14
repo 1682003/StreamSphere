@@ -1,0 +1,1 @@
+﻿FastAPI OpenAPI captured from running media-processing service.
