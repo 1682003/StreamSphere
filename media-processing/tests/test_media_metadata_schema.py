@@ -39,7 +39,7 @@ def test_metadata_fields_have_types(schema):
         "title": "string",
         "description": "string",
         "media_type": "string",
-        "duration_seconds": "number",
+        "duration_seconds": "integer",
         "language": "string",
         "status": "string",
     }
