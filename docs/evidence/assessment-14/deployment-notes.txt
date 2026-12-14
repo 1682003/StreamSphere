@@ -1,0 +1,11 @@
+Assessment 14 execution evidence
+Date: 2026-12-14 23:47:33
+
+Nginx configuration validated on the Compose application network.
+Nginx deployed as an isolated service without intentionally recreating application or database services.
+Frontend proxy HTTP status: 200
+API proxy HTTP status: 200
+
+TLS limitation: HTTP only, localhost binding.
+Storage/CDN limitation: local volume and mock integrations.
+Backup script: PostgreSQL raw SQL backup; off-host storage and restore drill not demonstrated.
