@@ -1,0 +1,159 @@
+
+> streamsphere-backend@1.0.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mE:/StreamSphere/backend[39m
+
+{"level":30,"time":1797257969434,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":1,"method":"GET","url":"/api/v1/health","query":{},"params":{},"headers":{"host":"127.0.0.1:55952","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55953},"requestId":"2a6fe853-1ee1-4a81-ac8b-78a9105a5f19","res":{"statusCode":200,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"2a6fe853-1ee1-4a81-ac8b-78a9105a5f19","content-type":"application/json; charset=utf-8","content-length":"95","etag":"W/\"5f-dY5v/5AqSa9dBPl3Y9UnqWEVduU\""}},"responseTime":7,"msg":"request completed"}
+{"level":30,"time":1797257969453,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":2,"method":"GET","url":"/api/v1/health","query":{},"params":{},"headers":{"x-request-id":"assessment02-test-001","host":"127.0.0.1:55954","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55955},"requestId":"assessment02-test-001","res":{"statusCode":200,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"assessment02-test-001","content-type":"application/json; charset=utf-8","content-length":"80","etag":"W/\"50-mCoARelLZkEDyOnwrOEz200XdvM\""}},"responseTime":1,"msg":"request completed"}
+{"level":30,"time":1797257969462,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":3,"method":"GET","url":"/api/v1/health","query":{},"params":{},"headers":{"x-request-id":"invalid request id!","host":"127.0.0.1:55956","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55957},"requestId":"2b3a040e-e5ec-4b2d-985f-b71a4b4fce13","res":{"statusCode":200,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"2b3a040e-e5ec-4b2d-985f-b71a4b4fce13","content-type":"application/json; charset=utf-8","content-length":"95","etag":"W/\"5f-1lipZ6CrH37vLZuMl0sJt3YGkAc\""}},"responseTime":0,"msg":"request completed"}
+{"level":30,"time":1797257969476,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":4,"method":"GET","url":"/api/v1/not-a-route","query":{},"params":{},"headers":{"host":"127.0.0.1:55958","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55959},"requestId":"9951135c-ca1f-4988-9598-c9adfa706357","res":{"statusCode":404,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"9951135c-ca1f-4988-9598-c9adfa706357","content-type":"application/json; charset=utf-8","content-length":"135","etag":"W/\"87-KtrHAg9CpegswDsA1wIFcmsXb0c\""}},"responseTime":1,"msg":"request completed"}
+{"level":30,"time":1797257969495,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":5,"method":"GET","url":"/api/v1/catalog?page=-1","query":{"page":"-1"},"params":{},"headers":{"host":"127.0.0.1:55960","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55961},"requestId":"89ec1687-d3af-44eb-a75c-0e762e021659","res":{"statusCode":400,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"89ec1687-d3af-44eb-a75c-0e762e021659","content-type":"application/json; charset=utf-8","content-length":"279","etag":"W/\"117-MkVANUxzmI3V/V5ByWqbn7942eU\""}},"responseTime":5,"msg":"request completed"}
+{"level":30,"time":1797257969503,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":6,"method":"GET","url":"/api/v1/catalog?limit=500","query":{"limit":"500"},"params":{},"headers":{"host":"127.0.0.1:55962","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55963},"requestId":"5c0daa50-11c5-4271-9006-ee3a43f4c645","res":{"statusCode":400,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"5c0daa50-11c5-4271-9006-ee3a43f4c645","content-type":"application/json; charset=utf-8","content-length":"278","etag":"W/\"116-pdhrqdcNWVKOfdoFXrZ1FAcawWM\""}},"responseTime":0,"msg":"request completed"}
+{"level":30,"time":1797257969510,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":7,"method":"GET","url":"/api/v1/ready","query":{},"params":{},"headers":{"host":"127.0.0.1:55964","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55965},"requestId":"da89d2a6-5b52-40b8-ac1f-e6ca1cec01cd","res":{"statusCode":503,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"da89d2a6-5b52-40b8-ac1f-e6ca1cec01cd","content-type":"application/json; charset=utf-8","content-length":"123","etag":"W/\"7b-5SPgIJJ7vaDfLMoaZIK0frPiOZ4\""}},"err":{"type":"Error","message":"failed with status code 503","stack":"Error: failed with status code 503\n    at onResFinished (E:\\StreamSphere\\backend\\node_modules\\pino-http\\logger.js:115:39)\n    at ServerResponse.onResponseComplete (E:\\StreamSphere\\backend\\node_modules\\pino-http\\logger.js:178:14)\n    at ServerResponse.emit (node:events:520:35)\n    at onFinish (node:_http_outgoing:1026:10)\n    at callback (node:internal/streams/writable:764:21)\n    at afterWrite (node:internal/streams/writable:708:5)\n    at afterWriteTick (node:internal/streams/writable:694:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)"},"responseTime":1,"msg":"request errored"}
+{"level":30,"time":1797257969520,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":8,"method":"GET","url":"/api/v1/resources/not-a-resource","query":{},"params":{},"headers":{"host":"127.0.0.1:55966","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55967},"requestId":"cdc59ccf-b6b2-4f71-8dc9-3f320b3eaf4e","res":{"statusCode":401,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"cdc59ccf-b6b2-4f71-8dc9-3f320b3eaf4e","content-type":"application/json; charset=utf-8","content-length":"148","etag":"W/\"94-wQW3fLu9hhwnteLbzZ1eyCeAh4k\""}},"responseTime":1,"msg":"request completed"}
+{"level":30,"time":1797257969535,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":9,"method":"GET","url":"/api/v1/resources/media-assets?limit=500","query":{"limit":"500"},"params":{},"headers":{"host":"127.0.0.1:55968","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55969},"requestId":"79be190c-d72a-4bcc-8a56-7ef17d496550","res":{"statusCode":401,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"79be190c-d72a-4bcc-8a56-7ef17d496550","content-type":"application/json; charset=utf-8","content-length":"148","etag":"W/\"94-N0m6fVSguzQaIwwNI710anWeLrI\""}},"responseTime":0,"msg":"request completed"}
+{"level":30,"time":1797257969543,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":10,"method":"GET","url":"/api/v1/resources/media-assets?offset=-1","query":{"offset":"-1"},"params":{},"headers":{"host":"127.0.0.1:55970","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55971},"requestId":"7ce5d7c3-17ee-4097-84f6-9b056156714d","res":{"statusCode":401,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"7ce5d7c3-17ee-4097-84f6-9b056156714d","content-type":"application/json; charset=utf-8","content-length":"148","etag":"W/\"94-WNh9QqaLZQ1FscFYyRrAKf52ySA\""}},"responseTime":1,"msg":"request completed"}
+{"level":30,"time":1797257969552,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":11,"method":"GET","url":"/api/v1/resources/media-assets/not-a-uuid","query":{},"params":{},"headers":{"host":"127.0.0.1:55972","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55973},"requestId":"7b3f3a2d-1885-4354-976b-58bcd267e0a5","res":{"statusCode":401,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"7b3f3a2d-1885-4354-976b-58bcd267e0a5","content-type":"application/json; charset=utf-8","content-length":"148","etag":"W/\"94-PxLiQAJ6ys0GgkkQ+oOz1AE91CQ\""}},"responseTime":1,"msg":"request completed"}
+{"level":30,"time":1797257969559,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":12,"method":"GET","url":"/api/v1/resources/media-assets","query":{},"params":{},"headers":{"host":"127.0.0.1:55974","accept-encoding":"gzip, deflate","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55975},"requestId":"51b3d29b-a3a9-459b-abd8-f36025f0d087","res":{"statusCode":401,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"51b3d29b-a3a9-459b-abd8-f36025f0d087","content-type":"application/json; charset=utf-8","content-length":"148","etag":"W/\"94-RAU+5ZytlzYHCcOWtrY9OjeAx7s\""}},"responseTime":1,"msg":"request completed"}
+{"level":30,"time":1797257969598,"pid":25792,"hostname":"LAPTOP-69B38PO1","req":{"id":13,"method":"POST","url":"/api/v1/catalog","query":{},"params":{},"headers":{"content-type":"application/json","host":"127.0.0.1:55976","accept-encoding":"gzip, deflate","content-length":"61","connection":"close"},"remoteAddress":"127.0.0.1","remotePort":55977},"requestId":"e349f0c6-eeae-47f1-880b-711aa2dce638","res":{"statusCode":401,"headers":{"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","cross-origin-opener-policy":"same-origin","cross-origin-resource-policy":"same-origin","origin-agent-cluster":"?1","referrer-policy":"no-referrer","strict-transport-security":"max-age=31536000; includeSubDomains","x-content-type-options":"nosniff","x-dns-prefetch-control":"off","x-download-options":"noopen","x-frame-options":"SAMEORIGIN","x-permitted-cross-domain-policies":"none","x-xss-protection":"0","vary":"Origin","access-control-allow-credentials":"true","x-request-id":"e349f0c6-eeae-47f1-880b-711aa2dce638","content-type":"application/json; charset=utf-8","content-length":"148","etag":"W/\"94-S90QGlrADNcxlMz3Df79gVQnEMc\""}},"responseTime":1,"msg":"request completed"}
+ [31m❯[39m tests/api.test.js [2m([22m[2m13 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[32m 210[2mms[22m[39m
+   [32m✓[39m StreamSphere API foundation [2m(7)[22m
+     [32m✓[39m returns API health[32m 52[2mms[22m[39m
+     [32m✓[39m preserves a valid incoming request ID[32m 12[2mms[22m[39m
+     [32m✓[39m replaces an invalid incoming request ID[32m 9[2mms[22m[39m
+     [32m✓[39m returns a consistent 404 response[32m 13[2mms[22m[39m
+     [32m✓[39m rejects invalid catalog pagination[32m 20[2mms[22m[39m
+     [32m✓[39m rejects excessive catalog page size[32m 7[2mms[22m[39m
+     [32m✓[39m reports readiness as unavailable when database is not configured[32m 9[2mms[22m[39m
+   [31m❯[39m Resource API routes [2m(6)[22m
+[31m     [31m×[31m rejects unsupported resource names[39m[32m 15[2mms[22m[39m
+[31m     [31m×[31m rejects invalid pagination limits[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m rejects negative pagination offsets[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m rejects malformed resource UUIDs[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m protects media assets from unauthenticated access[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m blocks unauthenticated catalog creation[39m[32m 38[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/api.test.js[2m > [22mResource API routes[2m > [22mrejects unsupported resource names
+[31m[1mAssertionError[22m: expected 401 to be 404 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 404[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m tests/api.test.js:[2m71:29[22m[39m
+    [90m 69|[39m     const response = await request(app).get("/api/v1/resources/not-a-r…
+    [90m 70|[39m
+    [90m 71|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m404[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 72|[39m     [34mexpect[39m(response[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"RESOURCE_NOT_FOUND"[39m)[33m;[39m
+    [90m 73|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api.test.js[2m > [22mResource API routes[2m > [22mrejects invalid pagination limits
+[31m[1mAssertionError[22m: expected 401 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m tests/api.test.js:[2m79:29[22m[39m
+    [90m 77|[39m       [33m.[39m[35mget[39m([32m"/api/v1/resources/media-assets?limit=500"[39m)[33m;[39m
+    [90m 78|[39m
+    [90m 79|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 80|[39m     [34mexpect[39m(response[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"VALIDATION_ERROR"[39m)[33m;[39m
+    [90m 81|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api.test.js[2m > [22mResource API routes[2m > [22mrejects negative pagination offsets
+[31m[1mAssertionError[22m: expected 401 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m tests/api.test.js:[2m87:29[22m[39m
+    [90m 85|[39m       [33m.[39m[35mget[39m([32m"/api/v1/resources/media-assets?offset=-1"[39m)[33m;[39m
+    [90m 86|[39m
+    [90m 87|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 88|[39m     [34mexpect[39m(response[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"VALIDATION_ERROR"[39m)[33m;[39m
+    [90m 89|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api.test.js[2m > [22mResource API routes[2m > [22mrejects malformed resource UUIDs
+[31m[1mAssertionError[22m: expected 401 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m tests/api.test.js:[2m95:29[22m[39m
+    [90m 93|[39m       [33m.[39m[35mget[39m([32m"/api/v1/resources/media-assets/not-a-uuid"[39m)[33m;[39m
+    [90m 94|[39m
+    [90m 95|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 96|[39m     [34mexpect[39m(response[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"INVALID_RESOURCE_ID"[39m)[33m;[39m
+    [90m 97|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api.test.js[2m > [22mResource API routes[2m > [22mprotects media assets from unauthenticated access
+[31m[1mAssertionError[22m: expected 401 to be 403 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 403[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m tests/api.test.js:[2m103:29[22m[39m
+    [90m101|[39m       [33m.[39m[35mget[39m([32m"/api/v1/resources/media-assets"[39m)[33m;[39m
+    [90m102|[39m
+    [90m103|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m403[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m104|[39m     [34mexpect[39m(response[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"AUTHORIZATION_REQUIRED"[39m)[33m;[39m
+    [90m105|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api.test.js[2m > [22mResource API routes[2m > [22mblocks unauthenticated catalog creation
+[31m[1mAssertionError[22m: expected 401 to be 403 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 403[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m tests/api.test.js:[2m115:29[22m[39m
+    [90m113|[39m       })[33m;[39m
+    [90m114|[39m
+    [90m115|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m403[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m116|[39m     [34mexpect[39m(response[33m.[39mbody[33m.[39merror[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m"AUTHENTICATION_REQUIRED"[39m)[33m;[39m
+    [90m117|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (13)[39m
+[2m   Start at [22m 19:49:26
+[2m   Duration [22m 2.83s[2m (import 81%, tests 10%, transform 9%, worker 1%)[22m
+

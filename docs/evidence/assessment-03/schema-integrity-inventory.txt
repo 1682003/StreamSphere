@@ -1,0 +1,183 @@
+    table_name     |   column_name    |        data_type         | is_nullable |       column_default
+-------------------+------------------+--------------------------+-------------+-----------------------------
+ content           | id               | uuid                     | NO          | gen_random_uuid()
+ content           | title            | character varying        | NO          |
+ content           | description      | text                     | NO          | ''::text
+ content           | category         | character varying        | NO          |
+ content           | content_type     | character varying        | NO          |
+ content           | release_year     | integer                  | YES         |
+ content           | duration_seconds | integer                  | YES         |
+ content           | poster_url       | text                     | YES         |
+ content           | status           | character varying        | NO          | 'draft'::character varying
+ content           | created_at       | timestamp with time zone | NO          | now()
+ content           | updated_at       | timestamp with time zone | NO          | now()
+ media_assets      | id               | uuid                     | NO          | gen_random_uuid()
+ media_assets      | content_id       | uuid                     | NO          |
+ media_assets      | storage_key      | text                     | NO          |
+ media_assets      | asset_type       | character varying        | NO          |
+ media_assets      | mime_type        | character varying        | NO          |
+ media_assets      | file_size_bytes  | bigint                   | YES         |
+ media_assets      | created_at       | timestamp with time zone | NO          | now()
+ playback_sessions | id               | uuid                     | NO          | gen_random_uuid()
+ playback_sessions | user_id          | uuid                     | NO          |
+ playback_sessions | content_id       | uuid                     | NO          |
+ playback_sessions | device_id        | character varying        | NO          |
+ playback_sessions | status           | character varying        | NO          | 'active'::character varying
+ playback_sessions | started_at       | timestamp with time zone | NO          | now()
+ playback_sessions | expires_at       | timestamp with time zone | NO          |
+ playlist_items    | playlist_id      | uuid                     | NO          |
+ playlist_items    | content_id       | uuid                     | NO          |
+ playlist_items    | added_at         | timestamp with time zone | NO          | now()
+ playlists         | id               | uuid                     | NO          | gen_random_uuid()
+ playlists         | user_id          | uuid                     | NO          |
+ playlists         | name             | character varying        | NO          |
+ playlists         | created_at       | timestamp with time zone | NO          | now()
+ processing_jobs   | id               | uuid                     | NO          | gen_random_uuid()
+ processing_jobs   | asset_id         | uuid                     | NO          |
+ processing_jobs   | job_type         | character varying        | NO          |
+ processing_jobs   | status           | character varying        | NO          | 'queued'::character varying
+ processing_jobs   | attempts         | integer                  | NO          | 0
+ processing_jobs   | idempotency_key  | character varying        | NO          |
+ processing_jobs   | error_message    | text                     | YES         |
+ processing_jobs   | created_at       | timestamp with time zone | NO          | now()
+ processing_jobs   | updated_at       | timestamp with time zone | NO          | now()
+ schema_migrations | filename         | text                     | NO          |
+ schema_migrations | applied_at       | timestamp with time zone | NO          | now()
+ subscriptions     | id               | uuid                     | NO          | gen_random_uuid()
+ subscriptions     | user_id          | uuid                     | NO          |
+ subscriptions     | plan_code        | character varying        | NO          |
+ subscriptions     | status           | character varying        | NO          |
+ subscriptions     | starts_at        | timestamp with time zone | NO          |
+ subscriptions     | ends_at          | timestamp with time zone | NO          |
+ subscriptions     | created_at       | timestamp with time zone | NO          | now()
+ watch_history     | id               | uuid                     | NO          | gen_random_uuid()
+ watch_history     | user_id          | uuid                     | NO          |
+ watch_history     | content_id       | uuid                     | NO          |
+ watch_history     | position_seconds | integer                  | NO          | 0
+ watch_history     | completed        | boolean                  | NO          | false
+ watch_history     | updated_at       | timestamp with time zone | NO          | now()
+(56 rows)
+
+    table_name     |                constraint_name                 | constraint_type | validated |                                                                                                definition
+-------------------+------------------------------------------------+-----------------+-----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ content           | content_category_nonempty_check                | c               | t         | CHECK ((length(btrim((category)::text)) > 0))
+ content           | content_category_not_null                      | n               | t         | NOT NULL category
+ content           | content_content_type_check                     | c               | t         | CHECK (((content_type)::text = ANY ((ARRAY['movie'::character varying, 'series'::character varying, 'documentary'::character varying])::text[])))
+ content           | content_content_type_not_null                  | n               | t         | NOT NULL content_type
+ content           | content_created_at_not_null                    | n               | t         | NOT NULL created_at
+ content           | content_description_not_null                   | n               | t         | NOT NULL description
+ content           | content_duration_seconds_check                 | c               | t         | CHECK (((duration_seconds IS NULL) OR (duration_seconds > 0)))
+ content           | content_id_not_null                            | n               | t         | NOT NULL id
+ content           | content_pkey                                   | p               | t         | PRIMARY KEY (id)
+ content           | content_release_year_check                     | c               | t         | CHECK (((release_year IS NULL) OR ((release_year >= 1888) AND (release_year <= 2100))))
+ content           | content_status_check                           | c               | t         | CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'published'::character varying, 'archived'::character varying])::text[])))
+ content           | content_status_not_null                        | n               | t         | NOT NULL status
+ content           | content_title_nonempty_check                   | c               | t         | CHECK ((length(btrim((title)::text)) > 0))
+ content           | content_title_not_null                         | n               | t         | NOT NULL title
+ content           | content_updated_at_not_null                    | n               | t         | NOT NULL updated_at
+ media_assets      | media_assets_asset_type_check                  | c               | t         | CHECK (((asset_type)::text = ANY ((ARRAY['source'::character varying, 'thumbnail'::character varying, 'subtitle'::character varying, 'rendition'::character varying])::text[])))
+ media_assets      | media_assets_asset_type_not_null               | n               | t         | NOT NULL asset_type
+ media_assets      | media_assets_content_id_fkey                   | f               | t         | FOREIGN KEY (content_id) REFERENCES content(id) ON DELETE CASCADE
+ media_assets      | media_assets_content_id_not_null               | n               | t         | NOT NULL content_id
+ media_assets      | media_assets_created_at_not_null               | n               | t         | NOT NULL created_at
+ media_assets      | media_assets_file_size_bytes_check             | c               | t         | CHECK (((file_size_bytes IS NULL) OR (file_size_bytes >= 0)))
+ media_assets      | media_assets_id_not_null                       | n               | t         | NOT NULL id
+ media_assets      | media_assets_mime_type_nonempty_check          | c               | t         | CHECK ((length(btrim((mime_type)::text)) > 0))
+ media_assets      | media_assets_mime_type_not_null                | n               | t         | NOT NULL mime_type
+ media_assets      | media_assets_pkey                              | p               | t         | PRIMARY KEY (id)
+ media_assets      | media_assets_storage_key_key                   | u               | t         | UNIQUE (storage_key)
+ media_assets      | media_assets_storage_key_nonempty_check        | c               | t         | CHECK ((length(btrim(storage_key)) > 0))
+ media_assets      | media_assets_storage_key_not_null              | n               | t         | NOT NULL storage_key
+ playback_sessions | playback_sessions_content_id_fkey              | f               | t         | FOREIGN KEY (content_id) REFERENCES content(id) ON DELETE CASCADE
+ playback_sessions | playback_sessions_content_id_not_null          | n               | t         | NOT NULL content_id
+ playback_sessions | playback_sessions_device_id_not_null           | n               | t         | NOT NULL device_id
+ playback_sessions | playback_sessions_expires_at_not_null          | n               | t         | NOT NULL expires_at
+ playback_sessions | playback_sessions_expiry_after_start_check     | c               | t         | CHECK ((expires_at > started_at))
+ playback_sessions | playback_sessions_id_not_null                  | n               | t         | NOT NULL id
+ playback_sessions | playback_sessions_pkey                         | p               | t         | PRIMARY KEY (id)
+ playback_sessions | playback_sessions_started_at_not_null          | n               | t         | NOT NULL started_at
+ playback_sessions | playback_sessions_status_check                 | c               | t         | CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'expired'::character varying, 'revoked'::character varying])::text[])))
+ playback_sessions | playback_sessions_status_not_null              | n               | t         | NOT NULL status
+ playback_sessions | playback_sessions_user_id_not_null             | n               | t         | NOT NULL user_id
+ playlist_items    | playlist_items_added_at_not_null               | n               | t         | NOT NULL added_at
+ playlist_items    | playlist_items_content_id_fkey                 | f               | t         | FOREIGN KEY (content_id) REFERENCES content(id) ON DELETE CASCADE
+ playlist_items    | playlist_items_content_id_not_null             | n               | t         | NOT NULL content_id
+ playlist_items    | playlist_items_pkey                            | p               | t         | PRIMARY KEY (playlist_id, content_id)
+ playlist_items    | playlist_items_playlist_id_fkey                | f               | t         | FOREIGN KEY (playlist_id) REFERENCES playlists(id) ON DELETE CASCADE
+ playlist_items    | playlist_items_playlist_id_not_null            | n               | t         | NOT NULL playlist_id
+ playlists         | playlists_created_at_not_null                  | n               | t         | NOT NULL created_at
+ playlists         | playlists_id_not_null                          | n               | t         | NOT NULL id
+ playlists         | playlists_name_nonempty_check                  | c               | t         | CHECK ((length(btrim((name)::text)) > 0))
+ playlists         | playlists_name_not_null                        | n               | t         | NOT NULL name
+ playlists         | playlists_pkey                                 | p               | t         | PRIMARY KEY (id)
+ playlists         | playlists_user_id_name_key                     | u               | t         | UNIQUE (user_id, name)
+ playlists         | playlists_user_id_not_null                     | n               | t         | NOT NULL user_id
+ processing_jobs   | processing_jobs_asset_id_fkey                  | f               | t         | FOREIGN KEY (asset_id) REFERENCES media_assets(id) ON DELETE CASCADE
+ processing_jobs   | processing_jobs_asset_id_not_null              | n               | t         | NOT NULL asset_id
+ processing_jobs   | processing_jobs_attempts_check                 | c               | t         | CHECK ((attempts >= 0))
+ processing_jobs   | processing_jobs_attempts_not_null              | n               | t         | NOT NULL attempts
+ processing_jobs   | processing_jobs_created_at_not_null            | n               | t         | NOT NULL created_at
+ processing_jobs   | processing_jobs_id_not_null                    | n               | t         | NOT NULL id
+ processing_jobs   | processing_jobs_idempotency_key_key            | u               | t         | UNIQUE (idempotency_key)
+ processing_jobs   | processing_jobs_idempotency_key_nonempty_check | c               | t         | CHECK ((length(btrim((idempotency_key)::text)) > 0))
+ processing_jobs   | processing_jobs_idempotency_key_not_null       | n               | t         | NOT NULL idempotency_key
+ processing_jobs   | processing_jobs_job_type_nonempty_check        | c               | t         | CHECK ((length(btrim((job_type)::text)) > 0))
+ processing_jobs   | processing_jobs_job_type_not_null              | n               | t         | NOT NULL job_type
+ processing_jobs   | processing_jobs_pkey                           | p               | t         | PRIMARY KEY (id)
+ processing_jobs   | processing_jobs_status_check                   | c               | t         | CHECK (((status)::text = ANY ((ARRAY['queued'::character varying, 'running'::character varying, 'completed'::character varying, 'failed'::character varying])::text[])))
+ processing_jobs   | processing_jobs_status_not_null                | n               | t         | NOT NULL status
+ processing_jobs   | processing_jobs_updated_at_not_null            | n               | t         | NOT NULL updated_at
+ schema_migrations | schema_migrations_applied_at_not_null          | n               | t         | NOT NULL applied_at
+ schema_migrations | schema_migrations_filename_not_null            | n               | t         | NOT NULL filename
+ schema_migrations | schema_migrations_pkey                         | p               | t         | PRIMARY KEY (filename)
+ subscriptions     | subscriptions_check                            | c               | t         | CHECK ((ends_at > starts_at))
+ subscriptions     | subscriptions_created_at_not_null              | n               | t         | NOT NULL created_at
+ subscriptions     | subscriptions_ends_at_not_null                 | n               | t         | NOT NULL ends_at
+ subscriptions     | subscriptions_id_not_null                      | n               | t         | NOT NULL id
+ subscriptions     | subscriptions_pkey                             | p               | t         | PRIMARY KEY (id)
+ subscriptions     | subscriptions_plan_code_nonempty_check         | c               | t         | CHECK ((length(btrim((plan_code)::text)) > 0))
+ subscriptions     | subscriptions_plan_code_not_null               | n               | t         | NOT NULL plan_code
+ subscriptions     | subscriptions_starts_at_not_null               | n               | t         | NOT NULL starts_at
+ subscriptions     | subscriptions_status_check                     | c               | t         | CHECK (((status)::text = ANY ((ARRAY['trialing'::character varying, 'active'::character varying, 'past_due'::character varying, 'cancelled'::character varying, 'expired'::character varying])::text[])))
+ subscriptions     | subscriptions_status_not_null                  | n               | t         | NOT NULL status
+ subscriptions     | subscriptions_user_id_not_null                 | n               | t         | NOT NULL user_id
+ watch_history     | watch_history_completed_not_null               | n               | t         | NOT NULL completed
+ watch_history     | watch_history_content_id_fkey                  | f               | t         | FOREIGN KEY (content_id) REFERENCES content(id) ON DELETE CASCADE
+ watch_history     | watch_history_content_id_not_null              | n               | t         | NOT NULL content_id
+ watch_history     | watch_history_id_not_null                      | n               | t         | NOT NULL id
+ watch_history     | watch_history_pkey                             | p               | t         | PRIMARY KEY (id)
+ watch_history     | watch_history_position_seconds_check           | c               | t         | CHECK ((position_seconds >= 0))
+ watch_history     | watch_history_position_seconds_not_null        | n               | t         | NOT NULL position_seconds
+ watch_history     | watch_history_updated_at_not_null              | n               | t         | NOT NULL updated_at
+ watch_history     | watch_history_user_id_content_id_key           | u               | t         | UNIQUE (user_id, content_id)
+ watch_history     | watch_history_user_id_not_null                 | n               | t         | NOT NULL user_id
+(91 rows)
+
+     tablename     |              indexname               |                                                                       indexdef
+-------------------+--------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------
+ content           | content_pkey                         | CREATE UNIQUE INDEX content_pkey ON public.content USING btree (id)
+ content           | idx_content_category_published       | CREATE INDEX idx_content_category_published ON public.content USING btree (category, created_at DESC) WHERE ((status)::text = 'published'::text)
+ content           | idx_content_published_created        | CREATE INDEX idx_content_published_created ON public.content USING btree (created_at DESC) WHERE ((status)::text = 'published'::text)
+ content           | idx_content_title_search             | CREATE INDEX idx_content_title_search ON public.content USING gin (to_tsvector('english'::regconfig, (title)::text))
+ media_assets      | idx_media_assets_content             | CREATE INDEX idx_media_assets_content ON public.media_assets USING btree (content_id)
+ media_assets      | media_assets_pkey                    | CREATE UNIQUE INDEX media_assets_pkey ON public.media_assets USING btree (id)
+ media_assets      | media_assets_storage_key_key         | CREATE UNIQUE INDEX media_assets_storage_key_key ON public.media_assets USING btree (storage_key)
+ playback_sessions | idx_playback_sessions_content        | CREATE INDEX idx_playback_sessions_content ON public.playback_sessions USING btree (content_id)
+ playback_sessions | idx_playback_sessions_user_active    | CREATE INDEX idx_playback_sessions_user_active ON public.playback_sessions USING btree (user_id, expires_at) WHERE ((status)::text = 'active'::text)
+ playback_sessions | playback_sessions_pkey               | CREATE UNIQUE INDEX playback_sessions_pkey ON public.playback_sessions USING btree (id)
+ playlist_items    | idx_playlist_items_content           | CREATE INDEX idx_playlist_items_content ON public.playlist_items USING btree (content_id)
+ playlist_items    | playlist_items_pkey                  | CREATE UNIQUE INDEX playlist_items_pkey ON public.playlist_items USING btree (playlist_id, content_id)
+ playlists         | playlists_pkey                       | CREATE UNIQUE INDEX playlists_pkey ON public.playlists USING btree (id)
+ playlists         | playlists_user_id_name_key           | CREATE UNIQUE INDEX playlists_user_id_name_key ON public.playlists USING btree (user_id, name)
+ processing_jobs   | idx_processing_jobs_asset_id         | CREATE INDEX idx_processing_jobs_asset_id ON public.processing_jobs USING btree (asset_id)
+ processing_jobs   | idx_processing_jobs_status           | CREATE INDEX idx_processing_jobs_status ON public.processing_jobs USING btree (status, created_at)
+ processing_jobs   | processing_jobs_idempotency_key_key  | CREATE UNIQUE INDEX processing_jobs_idempotency_key_key ON public.processing_jobs USING btree (idempotency_key)
+ processing_jobs   | processing_jobs_pkey                 | CREATE UNIQUE INDEX processing_jobs_pkey ON public.processing_jobs USING btree (id)
+ schema_migrations | schema_migrations_pkey               | CREATE UNIQUE INDEX schema_migrations_pkey ON public.schema_migrations USING btree (filename)
+ subscriptions     | idx_subscriptions_user_active        | CREATE INDEX idx_subscriptions_user_active ON public.subscriptions USING btree (user_id, ends_at DESC)
+ subscriptions     | subscriptions_pkey                   | CREATE UNIQUE INDEX subscriptions_pkey ON public.subscriptions USING btree (id)
+ watch_history     | idx_watch_history_content            | CREATE INDEX idx_watch_history_content ON public.watch_history USING btree (content_id)
+ watch_history     | watch_history_pkey                   | CREATE UNIQUE INDEX watch_history_pkey ON public.watch_history USING btree (id)
+ watch_history     | watch_history_user_id_content_id_key | CREATE UNIQUE INDEX watch_history_user_id_content_id_key ON public.watch_history USING btree (user_id, content_id)
+(24 rows)
+

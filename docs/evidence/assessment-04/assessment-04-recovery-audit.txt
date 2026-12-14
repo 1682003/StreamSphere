@@ -1,0 +1,1267 @@
+========== ASSESSMENT 04 RECOVERY AUDIT ==========
+Timestamp: 2026-12-14 19:45:46
+
+
+========== src\app.js ==========
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import pino from "pino";
+import pinoHttp from "pino-http";
+
+import { pool, checkDatabase } from "./config/database.js";
+import { requestContext, notFoundHandler, errorHandler } from "./middleware/request-context.js";
+import { requireAuth, requireRoles } from "./middleware/authenticate.js";
+import { rateLimit } from "./middleware/rate-limit.js";
+import catalogRoutes from "./routes/catalog.js";
+import resourceRoutes from "./routes/resources.js";
+import authRoutes from "./routes/auth.js";
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL || "info",
+  redact: {
+    paths: [
+      "req.headers.authorization",
+      "req.headers.cookie",
+      "req.body.password",
+      "req.body.refreshToken",
+      "res.body.data.accessToken",
+      "res.body.data.refreshToken"
+    ],
+    censor: "[REDACTED]"
+  }
+});
+
+export const app = express();
+
+app.disable("x-powered-by");
+app.use(helmet());
+app.use(cors({
+  origin: (process.env.CORS_ORIGIN || "http://localhost:3000")
+    .split(",")
+    .map((value) => value.trim()),
+  credentials: true
+}));
+app.use(express.json({ limit: "1mb" }));
+app.use(requestContext);
+app.use(pinoHttp({
+  logger,
+  customProps: (req) => ({ requestId: req.requestId })
+}));
+
+app.get("/api/v1/health", (req, res) => {
+  res.json({
+    status: "ok",
+    service: "streamsphere-api",
+    requestId: req.requestId
+  });
+});
+
+app.get("/api/v1/ready", async (req, res, next) => {
+  try {
+    const database = await checkDatabase();
+
+    if (!database.configured || !database.connected) {
+      return res.status(503).json({
+        status: "not_ready",
+        database,
+        requestId: req.requestId
+      });
+    }
+
+    res.json({
+      status: "ready",
+      database,
+      requestId: req.requestId
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.use("/api/v1/auth", rateLimit({
+  windowMs: 60_000,
+  max: 20,
+  keyPrefix: "auth"
+}), authRoutes);
+
+app.use("/api/v1/catalog", catalogRoutes);
+app.use("/api/v1/resources", resourceRoutes);
+
+app.get("/api/v1/admin/identity-check",
+  requireAuth,
+  requireRoles("admin"),
+  (req, res) => {
+    res.json({
+      data: { authorized: true, role: req.user.role },
+      requestId: req.requestId
+    });
+  }
+);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+export async function closeApplication() {
+  if (pool) {
+    await pool.end();
+  }
+}
+
+========== src\server.js ==========
+import "dotenv/config";
+import { app, closeApplication, logger } from "./app.js";
+
+const port = Number(process.env.PORT || 4000);
+
+const server = app.listen(port, "127.0.0.1", () => {
+  logger.info({ port }, "StreamSphere API started");
+});
+
+async function shutdown(signal) {
+  logger.info({ signal }, "Shutting down StreamSphere API");
+
+  server.close(async () => {
+    await closeApplication();
+    process.exit(0);
+  });
+
+  setTimeout(() => process.exit(1), 10000).unref();
+}
+
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+
+========== src\config\database.js ==========
+import pg from "pg";
+
+const { Pool } = pg;
+
+const connectionString = process.env.DATABASE_URL;
+
+export const pool = connectionString
+  ? new Pool({
+      connectionString,
+      max: 10,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 5000,
+      application_name: "streamsphere-api"
+    })
+  : null;
+
+if (pool) {
+  pool.on("error", (error) => {
+    console.error("Unexpected PostgreSQL pool error:", error.message);
+  });
+}
+
+export async function query(text, params = []) {
+  if (!pool) {
+    const error = new Error("DATABASE_URL is not configured.");
+    error.statusCode = 503;
+    throw error;
+  }
+
+  return pool.query(text, params);
+}
+
+export async function checkDatabase() {
+  if (!pool) {
+    return {
+      configured: false,
+      connected: false
+    };
+  }
+
+  try {
+    await pool.query("SELECT 1");
+
+    return {
+      configured: true,
+      connected: true
+    };
+  } catch (error) {
+    return {
+      configured: true,
+      connected: false,
+      reason: "DATABASE_CONNECTION_FAILED"
+    };
+  }
+}
+
+========== src\middleware\request-context.js ==========
+import { randomUUID } from "node:crypto";
+
+export function requestContext(req, res, next) {
+  const incoming = req.get("x-request-id");
+  const requestId =
+    incoming && /^[a-zA-Z0-9._-]{1,100}$/.test(incoming)
+      ? incoming
+      : randomUUID();
+
+  req.requestId = requestId;
+  res.setHeader("x-request-id", requestId);
+  next();
+}
+
+export function notFoundHandler(req, res) {
+  res.status(404).json({
+    error: {
+      code: "NOT_FOUND",
+      message: "The requested API resource was not found.",
+      requestId: req.requestId
+    }
+  });
+}
+
+export function errorHandler(error, req, res, next) {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  const status = Number.isInteger(error.statusCode)
+    ? error.statusCode
+    : 500;
+
+  const safeMessage =
+    status >= 500
+      ? "An unexpected server error occurred."
+      : error.message;
+
+  if (status >= 500) {
+    req.log?.error({ err: error, requestId: req.requestId }, "Request failed");
+  }
+
+  res.status(status).json({
+    error: {
+      code: error.code || "INTERNAL_ERROR",
+      message: safeMessage,
+      requestId: req.requestId
+    }
+  });
+}
+
+========== src\routes\catalog.js ==========
+import { Router } from "express";
+import {
+  catalogQuerySchema,
+  contentCreateSchema
+} from "../validators/catalog.js";
+import {
+  listCatalog,
+  getPublishedContent,
+  createContent
+} from "../services/catalog-service.js";
+import { requireAuth, requireRoles } from "../middleware/authenticate.js";
+
+const router = Router();
+
+router.get("/", async (req, res, next) => {
+  try {
+    const parsed = catalogQuerySchema.safeParse(req.query);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Invalid catalog query parameters.",
+          details: parsed.error.issues,
+          requestId: req.requestId
+        }
+      });
+    }
+
+    const result = await listCatalog(parsed.data);
+
+    return res.json({
+      data: result.items,
+      pagination: result.pagination,
+      requestId: req.requestId
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/:id", async (req, res, next) => {
+  try {
+    const content = await getPublishedContent(req.params.id);
+
+    if (!content) {
+      return res.status(404).json({
+        error: {
+          code: "CONTENT_NOT_FOUND",
+          message: "Published content was not found.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    return res.json({ data: content, requestId: req.requestId });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post("/", requireAuth, requireRoles("content_editor", "admin"), async (req, res, next) => {
+  try {
+    const parsed = contentCreateSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Invalid content payload.",
+          details: parsed.error.issues,
+          requestId: req.requestId
+        }
+      });
+    }
+
+    const content = await createContent(parsed.data);
+    return res.status(201).json({
+      data: content,
+      requestId: req.requestId
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+export default router;
+
+========== src\routes\resources.js ==========
+import { Router } from "express";
+import { query } from "../config/database.js";
+import { requireAuth, requireRoles } from "../middleware/authenticate.js";
+
+const router = Router();
+
+const RESOURCES = Object.freeze({
+  "media-assets": "media_assets",
+  "processing-jobs": "processing_jobs",
+  "subscriptions": "subscriptions",
+  "playlists": "playlists",
+  "watch-history": "watch_history",
+  "playback-sessions": "playback_sessions",
+  "playlist-items": "playlist_items"
+});
+
+const ADMIN_ONLY = new Set([
+  "subscriptions",
+  "watch-history",
+  "playback-sessions",
+  "playlists",
+  "playlist-items"
+]);
+
+const EDITOR_OR_ADMIN = new Set([
+  "media-assets",
+  "processing-jobs"
+]);
+
+function parsePagination(req) {
+  const limit = Number(req.query.limit ?? 20);
+  const offset = Number(req.query.offset ?? 0);
+
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    return { error: "limit must be an integer between 1 and 100" };
+  }
+
+  if (!Number.isInteger(offset) || offset < 0) {
+    return { error: "offset must be a non-negative integer" };
+  }
+
+  return { limit, offset };
+}
+
+function authorizeResource(req, res, resourceName) {
+  if (ADMIN_ONLY.has(resourceName)) {
+    return requireRoles("admin")(req, res, () => {});
+  }
+
+  if (EDITOR_OR_ADMIN.has(resourceName)) {
+    return requireRoles("content_editor", "admin")(req, res, () => {});
+  }
+
+  return true;
+}
+
+router.get("/:resource", requireAuth, async (req, res, next) => {
+  const resourceName = req.params.resource;
+  const table = RESOURCES[resourceName];
+
+  if (!table) {
+    return res.status(404).json({
+      status: "error",
+      code: "RESOURCE_NOT_FOUND",
+      message: "Requested resource is not supported.",
+      requestId: req.requestId
+    });
+  }
+
+  const pagination = parsePagination(req);
+
+  if (pagination.error) {
+    return res.status(400).json({
+      status: "error",
+      code: "VALIDATION_ERROR",
+      message: pagination.error,
+      requestId: req.requestId
+    });
+  }
+
+  if (ADMIN_ONLY.has(resourceName) && req.user.role !== "admin") {
+    return res.status(403).json({
+      status: "error",
+      code: "FORBIDDEN",
+      message: "Administrator access is required for this resource.",
+      requestId: req.requestId
+    });
+  }
+
+  if (EDITOR_OR_ADMIN.has(resourceName) &&
+      !["content_editor", "admin"].includes(req.user.role)) {
+    return res.status(403).json({
+      status: "error",
+      code: "FORBIDDEN",
+      message: "Content editor access is required for this resource.",
+      requestId: req.requestId
+    });
+  }
+
+  try {
+    const result = await query(
+      `SELECT * FROM ${table} LIMIT $1 OFFSET $2`,
+      [pagination.limit, pagination.offset]
+    );
+
+    return res.json({
+      status: "success",
+      data: result.rows,
+      pagination: {
+        limit: pagination.limit,
+        offset: pagination.offset,
+        returned: result.rows.length
+      },
+      requestId: req.requestId
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/:resource/:id", requireAuth, async (req, res, next) => {
+  const resourceName = req.params.resource;
+  const table = RESOURCES[resourceName];
+
+  if (!table) {
+    return res.status(404).json({
+      status: "error",
+      code: "RESOURCE_NOT_FOUND",
+      message: "Requested resource is not supported.",
+      requestId: req.requestId
+    });
+  }
+
+  if (ADMIN_ONLY.has(resourceName) && req.user.role !== "admin") {
+    return res.status(403).json({
+      status: "error",
+      code: "FORBIDDEN",
+      message: "Administrator access is required for this resource.",
+      requestId: req.requestId
+    });
+  }
+
+  if (EDITOR_OR_ADMIN.has(resourceName) &&
+      !["content_editor", "admin"].includes(req.user.role)) {
+    return res.status(403).json({
+      status: "error",
+      code: "FORBIDDEN",
+      message: "Content editor access is required for this resource.",
+      requestId: req.requestId
+    });
+  }
+
+  const id = req.params.id;
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+    return res.status(400).json({
+      status: "error",
+      code: "INVALID_RESOURCE_ID",
+      message: "A valid UUID resource ID is required.",
+      requestId: req.requestId
+    });
+  }
+
+  if (resourceName === "playlist-items") {
+    return res.status(400).json({
+      status: "error",
+      code: "COMPOSITE_KEY_REQUIRED",
+      message: "Playlist items require playlist and content identifiers.",
+      requestId: req.requestId
+    });
+  }
+
+  try {
+    const result = await query(
+      `SELECT * FROM ${table} WHERE id = $1 LIMIT 1`,
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        status: "error",
+        code: "RESOURCE_NOT_FOUND",
+        message: "The requested record does not exist.",
+        requestId: req.requestId
+      });
+    }
+
+    return res.json({
+      status: "success",
+      data: result.rows[0],
+      requestId: req.requestId
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+export default router;
+
+========== src\routes\auth.js ==========
+import { Router } from "express";
+import { registerSchema, loginSchema, refreshSchema } from "../validators/auth.js";
+import {
+  registerUser,
+  loginUser,
+  rotateRefreshToken,
+  revokeRefreshToken,
+  getUserById
+} from "../services/auth-service.js";
+import { requireAuth } from "../middleware/authenticate.js";
+
+const router = Router();
+
+function validationError(res, parsed, requestId) {
+  return res.status(400).json({
+    error: {
+      code: "VALIDATION_ERROR",
+      message: "The request body is invalid.",
+      details: parsed.error.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message
+      })),
+      requestId
+    }
+  });
+}
+
+router.post("/register", async (req, res, next) => {
+  try {
+    const parsed = registerSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      return validationError(res, parsed, req.requestId);
+    }
+
+    const result = await registerUser(parsed.data);
+    return res.status(201).json({ data: result, requestId: req.requestId });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post("/login", async (req, res, next) => {
+  try {
+    const parsed = loginSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      return validationError(res, parsed, req.requestId);
+    }
+
+    const result = await loginUser(parsed.data);
+    return res.json({ data: result, requestId: req.requestId });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post("/refresh", async (req, res, next) => {
+  try {
+    const parsed = refreshSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      return validationError(res, parsed, req.requestId);
+    }
+
+    const result = await rotateRefreshToken(parsed.data.refreshToken);
+    return res.json({ data: result, requestId: req.requestId });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post("/logout", async (req, res, next) => {
+  try {
+    const parsed = refreshSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      return validationError(res, parsed, req.requestId);
+    }
+
+    await revokeRefreshToken(parsed.data.refreshToken);
+    return res.json({
+      data: { loggedOut: true },
+      requestId: req.requestId
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/me", requireAuth, async (req, res, next) => {
+  try {
+    const user = await getUserById(req.user.id);
+
+    if (!user || user.status !== "active") {
+      return res.status(401).json({
+        error: {
+          code: "ACCOUNT_UNAVAILABLE",
+          message: "The account is unavailable.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    return res.json({
+      data: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        createdAt: user.created_at
+      },
+      requestId: req.requestId
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+export default router;
+
+========== src\middleware\authenticate.js ==========
+import jwt from "jsonwebtoken";
+import { query } from "../config/database.js";
+
+function getJwtSecret() {
+  const secret = process.env.JWT_ACCESS_SECRET;
+
+  if (!secret || secret.length < 32) {
+    throw new Error("JWT_ACCESS_SECRET must contain at least 32 characters.");
+  }
+
+  return secret;
+}
+
+export async function requireAuth(req, res, next) {
+  try {
+    const header = req.get("authorization") || "";
+    const match = header.match(/^Bearer\s+(.+)$/i);
+
+    if (!match) {
+      return res.status(401).json({
+        error: {
+          code: "AUTHENTICATION_REQUIRED",
+          message: "A valid bearer access token is required.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    let payload;
+
+    try {
+      payload = jwt.verify(match[1], getJwtSecret(), {
+        algorithms: ["HS256"],
+        issuer: "streamsphere-api",
+        audience: "streamsphere-client"
+      });
+    } catch {
+      return res.status(401).json({
+        error: {
+          code: "INVALID_ACCESS_TOKEN",
+          message: "The access token is invalid or expired.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    if (!payload.sub) {
+      return res.status(401).json({
+        error: {
+          code: "INVALID_ACCESS_TOKEN",
+          message: "The access token subject is invalid.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    const result = await query(
+      `SELECT id, email, role, status
+         FROM users
+        WHERE id = $1
+        LIMIT 1`,
+      [payload.sub]
+    );
+
+    const user = result.rows[0];
+
+    if (!user || user.status !== "active") {
+      return res.status(401).json({
+        error: {
+          code: "ACCOUNT_UNAVAILABLE",
+          message: "The account is unavailable.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    req.user = {
+      id: user.id,
+      email: user.email,
+      role: user.role
+    };
+
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export function requireRoles(...allowedRoles) {
+  return function roleAuthorization(req, res, next) {
+    if (!req.user) {
+      return res.status(401).json({
+        error: {
+          code: "AUTHENTICATION_REQUIRED",
+          message: "Authentication is required.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        error: {
+          code: "FORBIDDEN",
+          message: "Your role is not permitted to perform this operation.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    return next();
+  };
+}
+
+========== src\middleware\authorize.js ==========
+[FILE NOT FOUND]
+
+========== src\services\auth-service.js ==========
+import { randomBytes, createHash } from "node:crypto";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { pool, query } from "../config/database.js";
+
+const ACCESS_TOKEN_SECONDS = 15 * 60;
+const REFRESH_TOKEN_DAYS = 30;
+const BCRYPT_ROUNDS = 12;
+
+function getJwtSecret() {
+  const secret = process.env.JWT_ACCESS_SECRET;
+
+  if (!secret || secret.length < 32) {
+    throw new Error("JWT_ACCESS_SECRET must contain at least 32 characters.");
+  }
+
+  return secret;
+}
+
+function hashToken(token) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function createAccessToken(user) {
+  return jwt.sign(
+    { role: user.role },
+    getJwtSecret(),
+    {
+      algorithm: "HS256",
+      subject: user.id,
+      issuer: "streamsphere-api",
+      audience: "streamsphere-client",
+      expiresIn: ACCESS_TOKEN_SECONDS
+    }
+  );
+}
+
+function createRefreshToken() {
+  return randomBytes(48).toString("hex");
+}
+
+function publicUser(user) {
+  return {
+    id: user.id,
+    email: user.email,
+    role: user.role
+  };
+}
+
+async function issueTokenPair(user, client = null) {
+  const refreshToken = createRefreshToken();
+  const tokenHash = hashToken(refreshToken);
+  const executor = client || { query };
+
+  await executor.query(
+    `INSERT INTO auth_refresh_tokens (user_id, token_hash, expires_at)
+     VALUES ($1, $2, NOW() + ($3 * INTERVAL '1 day'))`,
+    [user.id, tokenHash, REFRESH_TOKEN_DAYS]
+  );
+
+  return {
+    accessToken: createAccessToken(user),
+    refreshToken,
+    tokenType: "Bearer",
+    expiresIn: ACCESS_TOKEN_SECONDS,
+    user: publicUser(user)
+  };
+}
+
+export async function registerUser({ email, password }) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+
+  try {
+    const result = await query(
+      `INSERT INTO users (email, password_hash, role)
+       VALUES ($1, $2, 'customer')
+       RETURNING id, email, role`,
+      [normalizedEmail, passwordHash]
+    );
+
+    return await issueTokenPair(result.rows[0]);
+  } catch (error) {
+    if (error.code === "23505") {
+      const conflict = new Error("An account with this email already exists.");
+      conflict.statusCode = 409;
+      conflict.code = "EMAIL_ALREADY_REGISTERED";
+      throw conflict;
+    }
+
+    throw error;
+  }
+}
+
+export async function loginUser({ email, password }) {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const result = await query(
+    `SELECT id, email, password_hash, role, status
+       FROM users
+      WHERE email = $1
+      LIMIT 1`,
+    [normalizedEmail]
+  );
+
+  const user = result.rows[0];
+  const validPassword = user
+    ? await bcrypt.compare(password, user.password_hash)
+    : await bcrypt.compare(
+        password,
+        "$2b$12$C6UzMDM.H6dfI/f/IKcEe.9W7Z6yY0L5b5n7k0fQ7V6W2q4G2Y7eK"
+      ).catch(() => false);
+
+  if (!user || !validPassword || user.status !== "active") {
+    const error = new Error("Email or password is incorrect.");
+    error.statusCode = 401;
+    error.code = "INVALID_CREDENTIALS";
+    throw error;
+  }
+
+  return issueTokenPair(user);
+}
+
+export async function rotateRefreshToken(rawToken) {
+  if (!pool) {
+    throw new Error("Database is unavailable.");
+  }
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const tokenHash = hashToken(rawToken);
+
+    const result = await client.query(
+      `SELECT rt.id AS refresh_id, rt.user_id, rt.expires_at,
+              rt.revoked_at, u.id, u.email, u.role, u.status
+         FROM auth_refresh_tokens rt
+         JOIN users u ON u.id = rt.user_id
+        WHERE rt.token_hash = $1
+        FOR UPDATE OF rt`,
+      [tokenHash]
+    );
+
+    const record = result.rows[0];
+
+    if (
+      !record ||
+      record.revoked_at ||
+      new Date(record.expires_at) <= new Date() ||
+      record.status !== "active"
+    ) {
+      await client.query("ROLLBACK");
+      const error = new Error("Refresh token is invalid or expired.");
+      error.statusCode = 401;
+      error.code = "INVALID_REFRESH_TOKEN";
+      throw error;
+    }
+
+    await client.query(
+      `UPDATE auth_refresh_tokens
+          SET revoked_at = NOW()
+        WHERE id = $1`,
+      [record.refresh_id]
+    );
+
+    const tokens = await issueTokenPair(record, client);
+
+    await client.query("COMMIT");
+    return tokens;
+  } catch (error) {
+    try {
+      await client.query("ROLLBACK");
+    } catch {
+      // The transaction may already have been rolled back.
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function revokeRefreshToken(rawToken) {
+  const result = await query(
+    `UPDATE auth_refresh_tokens
+        SET revoked_at = NOW()
+      WHERE token_hash = $1
+        AND revoked_at IS NULL`,
+    [hashToken(rawToken)]
+  );
+
+  return result.rowCount > 0;
+}
+
+export async function getUserById(userId) {
+  const result = await query(
+    `SELECT id, email, role, status, created_at
+       FROM users
+      WHERE id = $1
+      LIMIT 1`,
+    [userId]
+  );
+
+  return result.rows[0] || null;
+}
+
+========== src\validators\auth.js ==========
+import { z } from "zod";
+
+export const registerSchema = z.object({
+  email: z.string().trim().email().max(254),
+  password: z.string().min(12).max(128)
+    .regex(/[a-z]/, "Password must contain a lowercase letter.")
+    .regex(/[A-Z]/, "Password must contain an uppercase letter.")
+    .regex(/[0-9]/, "Password must contain a number.")
+    .regex(/[^A-Za-z0-9]/, "Password must contain a special character.")
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().email().max(254),
+  password: z.string().min(1).max(128)
+});
+
+export const refreshSchema = z.object({
+  refreshToken: z.string().min(32).max(256)
+});
+
+========== migrations\003_authentication_rbac.sql ==========
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email VARCHAR(254) NOT NULL,
+    password_hash TEXT NOT NULL,
+    role VARCHAR(30) NOT NULL DEFAULT 'customer',
+    status VARCHAR(20) NOT NULL DEFAULT 'active',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT users_email_unique UNIQUE (email),
+    CONSTRAINT users_email_nonempty_check CHECK (length(trim(email)) > 0),
+    CONSTRAINT users_password_hash_nonempty_check CHECK (length(password_hash) > 0),
+    CONSTRAINT users_role_check CHECK (role IN ('customer', 'content_editor', 'admin')),
+    CONSTRAINT users_status_check CHECK (status IN ('active', 'disabled'))
+);
+
+CREATE TABLE auth_refresh_tokens (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    revoked_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT auth_refresh_token_hash_nonempty_check CHECK (length(trim(token_hash)) = 64)
+);
+
+CREATE INDEX idx_auth_refresh_tokens_user_id
+    ON auth_refresh_tokens(user_id);
+
+CREATE INDEX idx_auth_refresh_tokens_active
+    ON auth_refresh_tokens(user_id, expires_at)
+    WHERE revoked_at IS NULL;
+
+CREATE INDEX idx_users_role_status
+    ON users(role, status);
+
+CREATE OR REPLACE FUNCTION set_users_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_users_updated_at
+BEFORE UPDATE ON users
+FOR EACH ROW
+EXECUTE FUNCTION set_users_updated_at();
+
+========== package.json ==========
+{
+  "name": "streamsphere-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "vitest run",
+    "db:migrate": "node src/db-migrate.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.16.3",
+    "pino": "^9.9.0",
+    "pino-http": "^10.5.0",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4",
+    "vitest": "^5.1.2"
+  }
+}
+
+
+========== .env.example ==========
+NODE_ENV=development
+PORT=4000
+DATABASE_URL=postgresql://streamsphere_app:CHANGE_ME@127.0.0.1:55432/streamsphere
+CORS_ORIGIN=http://localhost:3000
+LOG_LEVEL=info
+JWT_ACCESS_SECRET=REPLACE_WITH_AT_LEAST_32_RANDOM_CHARACTERS
+
+========== tests\api.test.js ==========
+import { describe, it, expect } from "vitest";
+import request from "supertest";
+import { app } from "../src/app.js";
+
+describe("StreamSphere API foundation", () => {
+  it("returns API health", async () => {
+    const response = await request(app).get("/api/v1/health");
+
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe("ok");
+    expect(response.body.service).toBe("streamsphere-api");
+    expect(response.headers["x-request-id"]).toBeTruthy();
+  });
+
+  it("preserves a valid incoming request ID", async () => {
+    const response = await request(app)
+      .get("/api/v1/health")
+      .set("x-request-id", "assessment02-test-001");
+
+    expect(response.headers["x-request-id"]).toBe("assessment02-test-001");
+  });
+
+  it("replaces an invalid incoming request ID", async () => {
+    const response = await request(app)
+      .get("/api/v1/health")
+      .set("x-request-id", "invalid request id!");
+
+    expect(response.status).toBe(200);
+    expect(response.headers["x-request-id"]).not.toBe("invalid request id!");
+  });
+
+  it("returns a consistent 404 response", async () => {
+    const response = await request(app).get("/api/v1/not-a-route");
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("NOT_FOUND");
+    expect(response.body.error.requestId).toBeTruthy();
+  });
+
+  it("rejects invalid catalog pagination", async () => {
+    const response = await request(app)
+      .get("/api/v1/catalog?page=-1");
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("rejects excessive catalog page size", async () => {
+    const response = await request(app)
+      .get("/api/v1/catalog?limit=500");
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("reports readiness as unavailable when database is not configured", async () => {
+    if (process.env.DATABASE_URL) {
+      return;
+    }
+
+    const response = await request(app).get("/api/v1/ready");
+
+    expect(response.status).toBe(503);
+    expect(response.body.status).toBe("not_ready");
+  });
+});
+describe("Resource API routes", () => {
+  it("rejects unsupported resource names", async () => {
+    const response = await request(app).get("/api/v1/resources/not-a-resource");
+
+    expect(response.status).toBe(404);
+    expect(response.body.code).toBe("RESOURCE_NOT_FOUND");
+  });
+
+  it("rejects invalid pagination limits", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets?limit=500");
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("rejects negative pagination offsets", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets?offset=-1");
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("rejects malformed resource UUIDs", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets/not-a-uuid");
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("INVALID_RESOURCE_ID");
+  });
+
+  it("protects media assets from unauthenticated access", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets");
+
+    expect(response.status).toBe(403);
+    expect(response.body.code).toBe("AUTHORIZATION_REQUIRED");
+  });
+
+  it("blocks unauthenticated catalog creation", async () => {
+    const response = await request(app)
+      .post("/api/v1/catalog")
+      .send({
+        title: "Unauthorized assessment test",
+        category: "Testing"
+      });
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("AUTHENTICATION_REQUIRED");
+  });
+});
+
+
+========== tests\auth.test.js ==========
+[FILE NOT FOUND]
+
+========== tests\rbac.test.js ==========
+[FILE NOT FOUND]
+
+========== AUTH-RELATED SOURCE FILES ==========
+src\middleware\authenticate.js
+src\routes\auth.js
+src\services\auth-service.js
+src\validators\auth.js
+
+========== PACKAGE DEPENDENCIES ==========
+Dependencies:
+{
+    "bcryptjs":  "^3.0.3",
+    "cors":  "^2.8.5",
+    "dotenv":  "^16.4.7",
+    "express":  "^5.1.0",
+    "helmet":  "^8.1.0",
+    "jsonwebtoken":  "^9.0.3",
+    "pg":  "^8.16.3",
+    "pino":  "^9.9.0",
+    "pino-http":  "^10.5.0",
+    "zod":  "^4.1.5"
+}
+Dev dependencies:
+{
+    "supertest":  "^7.1.4",
+    "vitest":  "^5.1.2"
+}
+
+========== INSTALLED AUTH PACKAGES ==========
+streamsphere-backend@1.0.0 E:\StreamSphere\backend
++-- bcryptjs@3.0.3
+`-- jsonwebtoken@9.0.3
+
+
+========== ENVIRONMENT CONFIGURATION CHECK ==========
+DATABASE_URL=CONFIGURED
+JWT_ACCESS_SECRET=EMPTY
+JWT_ISSUER=MISSING
+JWT_AUDIENCE=MISSING
+
+========== MIGRATION STATUS ==========
+             filename             |            applied_at
+----------------------------------+----------------------------------
+ 001_initial_schema.sql           | 2026-12-14 19:01:20.530162+05:30
+ 002_media_database_hardening.sql | 2026-12-14 19:20:36.124725+05:30
+ 003_authentication_rbac.sql      | 2026-12-14 19:44:18.144224+05:30
+(3 rows)
+
+
+
+========== GIT ROOT DISCOVERY ==========
+No .git directory found in checked locations.
+
+========== AUDIT COMPLETE ==========

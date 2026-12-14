@@ -1,0 +1,9 @@
+           check_name            | violations
+---------------------------------+------------
+ media_assets_without_content    |          0
+ playlist_items_without_content  |          0
+ playlist_items_without_playlist |          0
+ processing_jobs_without_asset   |          0
+ watch_history_without_content   |          0
+(5 rows)
+

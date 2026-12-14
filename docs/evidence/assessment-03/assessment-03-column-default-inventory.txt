@@ -1,0 +1,58 @@
+    table_name     | ordinal_position |   column_name    |        data_type         | is_nullable |       column_default        | character_maximum_length
+-------------------+------------------+------------------+--------------------------+-------------+-----------------------------+--------------------------
+ content           |                1 | id               | uuid                     | NO          | gen_random_uuid()           |
+ content           |                2 | title            | character varying        | NO          |                             |                      200
+ content           |                3 | description      | text                     | NO          | ''::text                    |
+ content           |                4 | category         | character varying        | NO          |                             |                       60
+ content           |                5 | content_type     | character varying        | NO          |                             |                       30
+ content           |                6 | release_year     | integer                  | YES         |                             |
+ content           |                7 | duration_seconds | integer                  | YES         |                             |
+ content           |                8 | poster_url       | text                     | YES         |                             |
+ content           |                9 | status           | character varying        | NO          | 'draft'::character varying  |                       20
+ content           |               10 | created_at       | timestamp with time zone | NO          | now()                       |
+ content           |               11 | updated_at       | timestamp with time zone | NO          | now()                       |
+ media_assets      |                1 | id               | uuid                     | NO          | gen_random_uuid()           |
+ media_assets      |                2 | content_id       | uuid                     | NO          |                             |
+ media_assets      |                3 | storage_key      | text                     | NO          |                             |
+ media_assets      |                4 | asset_type       | character varying        | NO          |                             |                       30
+ media_assets      |                5 | mime_type        | character varying        | NO          |                             |                      150
+ media_assets      |                6 | file_size_bytes  | bigint                   | YES         |                             |
+ media_assets      |                7 | created_at       | timestamp with time zone | NO          | now()                       |
+ playback_sessions |                1 | id               | uuid                     | NO          | gen_random_uuid()           |
+ playback_sessions |                2 | user_id          | uuid                     | NO          |                             |
+ playback_sessions |                3 | content_id       | uuid                     | NO          |                             |
+ playback_sessions |                4 | device_id        | character varying        | NO          |                             |                      200
+ playback_sessions |                5 | status           | character varying        | NO          | 'active'::character varying |                       20
+ playback_sessions |                6 | started_at       | timestamp with time zone | NO          | now()                       |
+ playback_sessions |                7 | expires_at       | timestamp with time zone | NO          |                             |
+ playlist_items    |                1 | playlist_id      | uuid                     | NO          |                             |
+ playlist_items    |                2 | content_id       | uuid                     | NO          |                             |
+ playlist_items    |                3 | added_at         | timestamp with time zone | NO          | now()                       |
+ playlists         |                1 | id               | uuid                     | NO          | gen_random_uuid()           |
+ playlists         |                2 | user_id          | uuid                     | NO          |                             |
+ playlists         |                3 | name             | character varying        | NO          |                             |                      100
+ playlists         |                4 | created_at       | timestamp with time zone | NO          | now()                       |
+ processing_jobs   |                1 | id               | uuid                     | NO          | gen_random_uuid()           |
+ processing_jobs   |                2 | asset_id         | uuid                     | NO          |                             |
+ processing_jobs   |                3 | job_type         | character varying        | NO          |                             |                       40
+ processing_jobs   |                4 | status           | character varying        | NO          | 'queued'::character varying |                       20
+ processing_jobs   |                5 | attempts         | integer                  | NO          | 0                           |
+ processing_jobs   |                6 | idempotency_key  | character varying        | NO          |                             |                      200
+ processing_jobs   |                7 | error_message    | text                     | YES         |                             |
+ processing_jobs   |                8 | created_at       | timestamp with time zone | NO          | now()                       |
+ processing_jobs   |                9 | updated_at       | timestamp with time zone | NO          | now()                       |
+ subscriptions     |                1 | id               | uuid                     | NO          | gen_random_uuid()           |
+ subscriptions     |                2 | user_id          | uuid                     | NO          |                             |
+ subscriptions     |                3 | plan_code        | character varying        | NO          |                             |                       50
+ subscriptions     |                4 | status           | character varying        | NO          |                             |                       20
+ subscriptions     |                5 | starts_at        | timestamp with time zone | NO          |                             |
+ subscriptions     |                6 | ends_at          | timestamp with time zone | NO          |                             |
+ subscriptions     |                7 | created_at       | timestamp with time zone | NO          | now()                       |
+ watch_history     |                1 | id               | uuid                     | NO          | gen_random_uuid()           |
+ watch_history     |                2 | user_id          | uuid                     | NO          |                             |
+ watch_history     |                3 | content_id       | uuid                     | NO          |                             |
+ watch_history     |                4 | position_seconds | integer                  | NO          | 0                           |
+ watch_history     |                5 | completed        | boolean                  | NO          | false                       |
+ watch_history     |                6 | updated_at       | timestamp with time zone | NO          | now()                       |
+(54 rows)
+

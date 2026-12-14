@@ -1,0 +1,208 @@
+﻿     table_name      |   column_name    |        data_type         | is_nullable
+---------------------+------------------+--------------------------+-------------
+ auth_refresh_tokens | id               | uuid                     | NO
+ auth_refresh_tokens | user_id          | uuid                     | NO
+ auth_refresh_tokens | token_hash       | character                | NO
+ auth_refresh_tokens | expires_at       | timestamp with time zone | NO
+ auth_refresh_tokens | revoked_at       | timestamp with time zone | YES
+ auth_refresh_tokens | created_at       | timestamp with time zone | NO
+ content             | id               | uuid                     | NO
+ content             | title            | character varying        | NO
+ content             | description      | text                     | NO
+ content             | category         | character varying        | NO
+ content             | content_type     | character varying        | NO
+ content             | release_year     | integer                  | YES
+ content             | duration_seconds | integer                  | YES
+ content             | poster_url       | text                     | YES
+ content             | status           | character varying        | NO
+ content             | created_at       | timestamp with time zone | NO
+ content             | updated_at       | timestamp with time zone | NO
+ media_assets        | id               | uuid                     | NO
+ media_assets        | content_id       | uuid                     | NO
+ media_assets        | storage_key      | text                     | NO
+ media_assets        | asset_type       | character varying        | NO
+ media_assets        | mime_type        | character varying        | NO
+ media_assets        | file_size_bytes  | bigint                   | YES
+ media_assets        | created_at       | timestamp with time zone | NO
+ playback_sessions   | id               | uuid                     | NO
+ playback_sessions   | user_id          | uuid                     | NO
+ playback_sessions   | content_id       | uuid                     | NO
+ playback_sessions   | device_id        | character varying        | NO
+ playback_sessions   | status           | character varying        | NO
+ playback_sessions   | started_at       | timestamp with time zone | NO
+ playback_sessions   | expires_at       | timestamp with time zone | NO
+ playlist_items      | playlist_id      | uuid                     | NO
+ playlist_items      | content_id       | uuid                     | NO
+ playlist_items      | added_at         | timestamp with time zone | NO
+ playlists           | id               | uuid                     | NO
+ playlists           | user_id          | uuid                     | NO
+ playlists           | name             | character varying        | NO
+ playlists           | created_at       | timestamp with time zone | NO
+ processing_jobs     | id               | uuid                     | NO
+ processing_jobs     | asset_id         | uuid                     | NO
+ processing_jobs     | job_type         | character varying        | NO
+ processing_jobs     | status           | character varying        | NO
+ processing_jobs     | attempts         | integer                  | NO
+ processing_jobs     | idempotency_key  | character varying        | NO
+ processing_jobs     | error_message    | text                     | YES
+ processing_jobs     | created_at       | timestamp with time zone | NO
+ processing_jobs     | updated_at       | timestamp with time zone | NO
+ schema_migrations   | filename         | text                     | NO
+ schema_migrations   | applied_at       | timestamp with time zone | NO
+ subscriptions       | id               | uuid                     | NO
+ subscriptions       | user_id          | uuid                     | NO
+ subscriptions       | plan_code        | character varying        | NO
+ subscriptions       | status           | character varying        | NO
+ subscriptions       | starts_at        | timestamp with time zone | NO
+ subscriptions       | ends_at          | timestamp with time zone | NO
+ subscriptions       | created_at       | timestamp with time zone | NO
+ users               | id               | uuid                     | NO
+ users               | email            | character varying        | NO
+ users               | password_hash    | text                     | NO
+ users               | role             | character varying        | NO
+ users               | status           | character varying        | NO
+ users               | created_at       | timestamp with time zone | NO
+ users               | updated_at       | timestamp with time zone | NO
+ watch_history       | id               | uuid                     | NO
+ watch_history       | user_id          | uuid                     | NO
+ watch_history       | content_id       | uuid                     | NO
+ watch_history       | position_seconds | integer                  | NO
+ watch_history       | completed        | boolean                  | NO
+ watch_history       | updated_at       | timestamp with time zone | NO
+(69 rows)
+
+     table_name      |                constraint_name                 | constraint_type |   column_name
+---------------------+------------------------------------------------+-----------------+-----------------
+ auth_refresh_tokens | auth_refresh_tokens_token_hash_not_null        | CHECK           |
+ auth_refresh_tokens | auth_refresh_tokens_user_id_not_null           | CHECK           |
+ auth_refresh_tokens | auth_refresh_tokens_created_at_not_null        | CHECK           |
+ auth_refresh_tokens | auth_refresh_tokens_expires_at_not_null        | CHECK           |
+ auth_refresh_tokens | auth_refresh_tokens_id_not_null                | CHECK           |
+ auth_refresh_tokens | auth_refresh_token_hash_nonempty_check         | CHECK           |
+ auth_refresh_tokens | auth_refresh_tokens_user_id_fkey               | FOREIGN KEY     | user_id
+ auth_refresh_tokens | auth_refresh_tokens_pkey                       | PRIMARY KEY     | id
+ auth_refresh_tokens | auth_refresh_tokens_token_hash_key             | UNIQUE          | token_hash
+ content             | content_updated_at_not_null                    | CHECK           |
+ content             | content_release_year_check                     | CHECK           |
+ content             | content_content_type_check                     | CHECK           |
+ content             | content_title_nonempty_check                   | CHECK           |
+ content             | content_category_nonempty_check                | CHECK           |
+ content             | content_description_not_null                   | CHECK           |
+ content             | content_category_not_null                      | CHECK           |
+ content             | content_content_type_not_null                  | CHECK           |
+ content             | content_status_not_null                        | CHECK           |
+ content             | content_created_at_not_null                    | CHECK           |
+ content             | content_title_not_null                         | CHECK           |
+ content             | content_id_not_null                            | CHECK           |
+ content             | content_status_check                           | CHECK           |
+ content             | content_duration_seconds_check                 | CHECK           |
+ content             | content_pkey                                   | PRIMARY KEY     | id
+ media_assets        | media_assets_mime_type_not_null                | CHECK           |
+ media_assets        | media_assets_storage_key_not_null              | CHECK           |
+ media_assets        | media_assets_asset_type_not_null               | CHECK           |
+ media_assets        | media_assets_created_at_not_null               | CHECK           |
+ media_assets        | media_assets_id_not_null                       | CHECK           |
+ media_assets        | media_assets_file_size_bytes_check             | CHECK           |
+ media_assets        | media_assets_asset_type_check                  | CHECK           |
+ media_assets        | media_assets_mime_type_nonempty_check          | CHECK           |
+ media_assets        | media_assets_storage_key_nonempty_check        | CHECK           |
+ media_assets        | media_assets_content_id_not_null               | CHECK           |
+ media_assets        | media_assets_content_id_fkey                   | FOREIGN KEY     | content_id
+ media_assets        | media_assets_pkey                              | PRIMARY KEY     | id
+ media_assets        | media_assets_storage_key_key                   | UNIQUE          | storage_key
+ playback_sessions   | playback_sessions_status_not_null              | CHECK           |
+ playback_sessions   | playback_sessions_expires_at_not_null          | CHECK           |
+ playback_sessions   | playback_sessions_expiry_after_start_check     | CHECK           |
+ playback_sessions   | playback_sessions_status_check                 | CHECK           |
+ playback_sessions   | playback_sessions_id_not_null                  | CHECK           |
+ playback_sessions   | playback_sessions_user_id_not_null             | CHECK           |
+ playback_sessions   | playback_sessions_content_id_not_null          | CHECK           |
+ playback_sessions   | playback_sessions_device_id_not_null           | CHECK           |
+ playback_sessions   | playback_sessions_started_at_not_null          | CHECK           |
+ playback_sessions   | playback_sessions_content_id_fkey              | FOREIGN KEY     | content_id
+ playback_sessions   | playback_sessions_pkey                         | PRIMARY KEY     | id
+ playlist_items      | playlist_items_added_at_not_null               | CHECK           |
+ playlist_items      | playlist_items_content_id_not_null             | CHECK           |
+ playlist_items      | playlist_items_playlist_id_not_null            | CHECK           |
+ playlist_items      | playlist_items_playlist_id_fkey                | FOREIGN KEY     | playlist_id
+ playlist_items      | playlist_items_content_id_fkey                 | FOREIGN KEY     | content_id
+ playlist_items      | playlist_items_pkey                            | PRIMARY KEY     | playlist_id
+ playlist_items      | playlist_items_pkey                            | PRIMARY KEY     | content_id
+ playlists           | playlists_name_not_null                        | CHECK           |
+ playlists           | playlists_user_id_not_null                     | CHECK           |
+ playlists           | playlists_id_not_null                          | CHECK           |
+ playlists           | playlists_name_nonempty_check                  | CHECK           |
+ playlists           | playlists_created_at_not_null                  | CHECK           |
+ playlists           | playlists_pkey                                 | PRIMARY KEY     | id
+ playlists           | playlists_user_id_name_key                     | UNIQUE          | user_id
+ playlists           | playlists_user_id_name_key                     | UNIQUE          | name
+ processing_jobs     | processing_jobs_updated_at_not_null            | CHECK           |
+ processing_jobs     | processing_jobs_idempotency_key_not_null       | CHECK           |
+ processing_jobs     | processing_jobs_attempts_not_null              | CHECK           |
+ processing_jobs     | processing_jobs_status_not_null                | CHECK           |
+ processing_jobs     | processing_jobs_job_type_not_null              | CHECK           |
+ processing_jobs     | processing_jobs_asset_id_not_null              | CHECK           |
+ processing_jobs     | processing_jobs_id_not_null                    | CHECK           |
+ processing_jobs     | processing_jobs_attempts_check                 | CHECK           |
+ processing_jobs     | processing_jobs_status_check                   | CHECK           |
+ processing_jobs     | processing_jobs_job_type_nonempty_check        | CHECK           |
+ processing_jobs     | processing_jobs_idempotency_key_nonempty_check | CHECK           |
+ processing_jobs     | processing_jobs_created_at_not_null            | CHECK           |
+ processing_jobs     | processing_jobs_asset_id_fkey                  | FOREIGN KEY     | asset_id
+ processing_jobs     | processing_jobs_pkey                           | PRIMARY KEY     | id
+ processing_jobs     | processing_jobs_idempotency_key_key            | UNIQUE          | idempotency_key
+ schema_migrations   | schema_migrations_applied_at_not_null          | CHECK           |
+ schema_migrations   | schema_migrations_filename_not_null            | CHECK           |
+ schema_migrations   | schema_migrations_pkey                         | PRIMARY KEY     | filename
+ subscriptions       | subscriptions_plan_code_not_null               | CHECK           |
+ subscriptions       | subscriptions_status_check                     | CHECK           |
+ subscriptions       | subscriptions_check                            | CHECK           |
+ subscriptions       | subscriptions_id_not_null                      | CHECK           |
+ subscriptions       | subscriptions_user_id_not_null                 | CHECK           |
+ subscriptions       | subscriptions_status_not_null                  | CHECK           |
+ subscriptions       | subscriptions_starts_at_not_null               | CHECK           |
+ subscriptions       | subscriptions_ends_at_not_null                 | CHECK           |
+ subscriptions       | subscriptions_created_at_not_null              | CHECK           |
+ subscriptions       | subscriptions_plan_code_nonempty_check         | CHECK           |
+ subscriptions       | subscriptions_pkey                             | PRIMARY KEY     | id
+ users               | users_password_hash_nonempty_check             | CHECK           |
+ users               | users_email_nonempty_check                     | CHECK           |
+ users               | users_role_check                               | CHECK           |
+ users               | users_status_check                             | CHECK           |
+ users               | users_id_not_null                              | CHECK           |
+ users               | users_email_not_null                           | CHECK           |
+ users               | users_password_hash_not_null                   | CHECK           |
+ users               | users_role_not_null                            | CHECK           |
+ users               | users_status_not_null                          | CHECK           |
+ users               | users_created_at_not_null                      | CHECK           |
+ users               | users_updated_at_not_null                      | CHECK           |
+ users               | users_pkey                                     | PRIMARY KEY     | id
+ users               | users_email_unique                             | UNIQUE          | email
+ watch_history       | watch_history_position_seconds_check           | CHECK           |
+ watch_history       | watch_history_position_seconds_not_null        | CHECK           |
+ watch_history       | watch_history_content_id_not_null              | CHECK           |
+ watch_history       | watch_history_user_id_not_null                 | CHECK           |
+ watch_history       | watch_history_id_not_null                      | CHECK           |
+ watch_history       | watch_history_updated_at_not_null              | CHECK           |
+ watch_history       | watch_history_completed_not_null               | CHECK           |
+ watch_history       | watch_history_content_id_fkey                  | FOREIGN KEY     | content_id
+ watch_history       | watch_history_pkey                             | PRIMARY KEY     | id
+ watch_history       | watch_history_user_id_content_id_key           | UNIQUE          | user_id
+ watch_history       | watch_history_user_id_content_id_key           | UNIQUE          | content_id
+(116 rows)
+
+     table_name
+---------------------
+ auth_refresh_tokens
+ content
+ media_assets
+ playback_sessions
+ playlist_items
+ playlists
+ processing_jobs
+ schema_migrations
+ subscriptions
+ users
+ watch_history
+(11 rows)
+

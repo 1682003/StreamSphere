@@ -1,0 +1,8 @@
+     tablename     |           indexname           |                                            indexdef
+-------------------+-------------------------------+-------------------------------------------------------------------------------------------------
+ playback_sessions | idx_playback_sessions_content | CREATE INDEX idx_playback_sessions_content ON public.playback_sessions USING btree (content_id)
+ playlist_items    | idx_playlist_items_content    | CREATE INDEX idx_playlist_items_content ON public.playlist_items USING btree (content_id)
+ processing_jobs   | idx_processing_jobs_asset_id  | CREATE INDEX idx_processing_jobs_asset_id ON public.processing_jobs USING btree (asset_id)
+ watch_history     | idx_watch_history_content     | CREATE INDEX idx_watch_history_content ON public.watch_history USING btree (content_id)
+(4 rows)
+
