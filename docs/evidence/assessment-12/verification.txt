@@ -1,0 +1,6 @@
+Assessment 12 verification
+Branch: assessment/12-streaming-testing
+Backend tests: PASS - 57 tests
+Python tests: PASS - 29 tests
+Frontend tests: PASS
+Frontend lint: PASS
