@@ -202,4 +202,39 @@ suite("Assessment 07 playback and entitlements", () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("VALIDATION_ERROR");
   });
-});
+
+  it("Assessment 12 concurrent device sessions: permits two independent active devices", async () => {
+    const [first, second] = await Promise.all([
+      request(app)
+        .post("/api/v1/playback/sessions")
+        .set("Authorization", `Bearer ${token}`)
+        .send({ contentId, deviceId: `assessment12-device-a-${suffix}` }),
+      request(app)
+        .post("/api/v1/playback/sessions")
+        .set("Authorization", `Bearer ${token}`)
+        .send({ contentId, deviceId: `assessment12-device-b-${suffix}` })
+    ]);
+
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    expect(first.body.data.session.id).not.toBe(second.body.data.session.id);
+    expect(first.body.data.session.status).toBe("active");
+    expect(second.body.data.session.status).toBe("active");
+  });
+
+  it("Assessment 12 expired subscription: denies new playback sessions", async () => {
+    await pool.query(
+      `UPDATE subscriptions
+          SET ends_at = NOW() - INTERVAL '1 minute'
+        WHERE user_id = $1`,
+      [user.id]
+    );
+
+    const response = await request(app)
+      .post("/api/v1/playback/sessions")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ contentId, deviceId: `assessment12-expired-${suffix}` });
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("SUBSCRIPTION_REQUIRED");
+  });});
