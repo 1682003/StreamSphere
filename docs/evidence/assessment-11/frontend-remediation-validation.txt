@@ -1,0 +1,4 @@
+﻿Frontend full ESLint exit code: 0
+Frontend unit test exit code: 0
+Frontend production build exit code: 0
+Generated Playwright reports and test results excluded from ESLint.

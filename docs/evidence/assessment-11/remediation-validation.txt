@@ -1,0 +1,6 @@
+﻿Python dependency upgrade: completed
+Python pytest exit code: 0
+Python pip-audit exit code: 0
+Frontend source ESLint exit code: 0
+Frontend production build exit code: 0
+NODE_ENV was removed before production build.
