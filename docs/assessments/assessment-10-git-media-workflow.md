@@ -47,3 +47,25 @@ Configure in GitHub repository Settings -> Rules -> Rulesets:
 
 A solo learner may not be able to obtain an independent approval.
 Document that limitation rather than claiming a review occurred.
+## Assessment 10 implementation verification
+
+### Metadata schema tests
+Automated pytest checks cover:
+- JSON schema structure.
+- Required media metadata fields.
+- Declared field types.
+- Media type and processing status enumerations.
+- Non-negative duration constraint.
+- Unknown-property policy.
+- Schema version identification.
+
+These are schema-contract tests. They do not claim full JSON Schema Draft compliance or runtime enforcement by the media-processing API.
+
+### Git workflow evidence
+The initial repository baseline is maintained on `main`.
+Assessment changes are isolated in `assessment/10-git-media-workflow`.
+The feature branch is pushed separately for pull-request review.
+
+### Branch protection limitation
+Git branch protection is a GitHub repository setting, not a local Git configuration.
+Protection is not considered active until verified in GitHub repository settings.
