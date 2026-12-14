@@ -90,7 +90,7 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   path.join(root, "docs/api/express-openapi.yaml"),
-  require("yaml").stringify(spec)
+  JSON.stringify(spec, null, 2)
 );
 
 const lines = [

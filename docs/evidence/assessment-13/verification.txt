@@ -1,0 +1,8 @@
+﻿Assessment 13 artifact verification
+
+Express route inventory: generated from source declarations.
+Express OpenAPI: JSON syntax, valid YAML 1.2.
+Postman collection: JSON validated.
+FastAPI OpenAPI: captured separately when service endpoint was reachable.
+
+Note: Express OpenAPI response schemas are generic documentation scaffolding, not fully verified endpoint contracts. Postman collection is a starter collection, not a complete executed API test suite.
