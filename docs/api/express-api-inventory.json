@@ -1,0 +1,121 @@
+{
+  "generatedAt": "2026-12-14T18:07:42.971Z",
+  "routeCount": 23,
+  "routes": [
+    {
+      "method": "get",
+      "path": "/",
+      "source": "backend/src/routes/catalog.js"
+    },
+    {
+      "method": "get",
+      "path": "/",
+      "source": "backend/src/routes/recommendations.js"
+    },
+    {
+      "method": "post",
+      "path": "/",
+      "source": "backend/src/routes/catalog.js"
+    },
+    {
+      "method": "get",
+      "path": "/:id",
+      "source": "backend/src/routes/catalog.js"
+    },
+    {
+      "method": "get",
+      "path": "/:resource",
+      "source": "backend/src/routes/resources.js"
+    },
+    {
+      "method": "get",
+      "path": "/:resource/:id",
+      "source": "backend/src/routes/resources.js"
+    },
+    {
+      "method": "post",
+      "path": "/cdn/signed-url",
+      "source": "backend/src/routes/integrations.js"
+    },
+    {
+      "method": "get",
+      "path": "/history",
+      "source": "backend/src/routes/playback.js"
+    },
+    {
+      "method": "post",
+      "path": "/login",
+      "source": "backend/src/routes/auth.js"
+    },
+    {
+      "method": "post",
+      "path": "/logout",
+      "source": "backend/src/routes/auth.js"
+    },
+    {
+      "method": "get",
+      "path": "/me",
+      "source": "backend/src/routes/auth.js"
+    },
+    {
+      "method": "post",
+      "path": "/notifications/email",
+      "source": "backend/src/routes/integrations.js"
+    },
+    {
+      "method": "post",
+      "path": "/payments/checkout",
+      "source": "backend/src/routes/integrations.js"
+    },
+    {
+      "method": "get",
+      "path": "/playlist-items/:playlistId/:contentId",
+      "source": "backend/src/routes/resources.js"
+    },
+    {
+      "method": "post",
+      "path": "/refresh",
+      "source": "backend/src/routes/auth.js"
+    },
+    {
+      "method": "post",
+      "path": "/register",
+      "source": "backend/src/routes/auth.js"
+    },
+    {
+      "method": "get",
+      "path": "/sessions",
+      "source": "backend/src/routes/playback.js"
+    },
+    {
+      "method": "post",
+      "path": "/sessions",
+      "source": "backend/src/routes/playback.js"
+    },
+    {
+      "method": "delete",
+      "path": "/sessions/:id",
+      "source": "backend/src/routes/playback.js"
+    },
+    {
+      "method": "put",
+      "path": "/sessions/:id/progress",
+      "source": "backend/src/routes/playback.js"
+    },
+    {
+      "method": "post",
+      "path": "/storage/upload-url",
+      "source": "backend/src/routes/integrations.js"
+    },
+    {
+      "method": "post",
+      "path": "/transcoding/jobs",
+      "source": "backend/src/routes/integrations.js"
+    },
+    {
+      "method": "post",
+      "path": "/webhooks/payment",
+      "source": "backend/src/routes/integrations.js"
+    }
+  ]
+}
