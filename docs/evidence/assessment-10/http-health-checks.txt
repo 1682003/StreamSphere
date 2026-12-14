@@ -1,0 +1,5 @@
+﻿PASS HTTP 200 http://127.0.0.1:4001/api/v1/health
+PASS HTTP 200 http://127.0.0.1:4001/api/v1/ready
+PASS HTTP 200 http://127.0.0.1:18021/health
+PASS HTTP 200 http://127.0.0.1:18021/ready
+PASS HTTP 200 http://127.0.0.1:3001
