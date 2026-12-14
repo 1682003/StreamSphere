@@ -1,0 +1,13 @@
+                    conname                     | contype | convalidated |                      definition
+------------------------------------------------+---------+--------------+------------------------------------------------------
+ content_category_nonempty_check                | c       | t            | CHECK ((length(btrim((category)::text)) > 0))
+ content_title_nonempty_check                   | c       | t            | CHECK ((length(btrim((title)::text)) > 0))
+ media_assets_mime_type_nonempty_check          | c       | t            | CHECK ((length(btrim((mime_type)::text)) > 0))
+ media_assets_storage_key_nonempty_check        | c       | t            | CHECK ((length(btrim(storage_key)) > 0))
+ playback_sessions_expiry_after_start_check     | c       | t            | CHECK ((expires_at > started_at))
+ playlists_name_nonempty_check                  | c       | t            | CHECK ((length(btrim((name)::text)) > 0))
+ processing_jobs_idempotency_key_nonempty_check | c       | t            | CHECK ((length(btrim((idempotency_key)::text)) > 0))
+ processing_jobs_job_type_nonempty_check        | c       | t            | CHECK ((length(btrim((job_type)::text)) > 0))
+ subscriptions_plan_code_nonempty_check         | c       | t            | CHECK ((length(btrim((plan_code)::text)) > 0))
+(9 rows)
+

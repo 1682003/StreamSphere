@@ -1,0 +1,6 @@
+﻿NODE_ENV=development
+PORT=4000
+DATABASE_URL=postgresql://streamsphere_app:CHANGE_ME@127.0.0.1:55432/streamsphere
+CORS_ORIGIN=http://localhost:3000
+LOG_LEVEL=info
+JWT_ACCESS_SECRET=REPLACE_WITH_AT_LEAST_32_RANDOM_CHARACTERS

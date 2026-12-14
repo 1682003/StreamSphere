@@ -1,0 +1,23 @@
+    table_name     |           constraint_name            | constraint_type |                              definition                              | validated
+-------------------+--------------------------------------+-----------------+----------------------------------------------------------------------+-----------
+ content           | content_pkey                         | p               | PRIMARY KEY (id)                                                     | t
+ media_assets      | media_assets_content_id_fkey         | f               | FOREIGN KEY (content_id) REFERENCES content(id) ON DELETE CASCADE    | t
+ media_assets      | media_assets_pkey                    | p               | PRIMARY KEY (id)                                                     | t
+ media_assets      | media_assets_storage_key_key         | u               | UNIQUE (storage_key)                                                 | t
+ playback_sessions | playback_sessions_content_id_fkey    | f               | FOREIGN KEY (content_id) REFERENCES content(id) ON DELETE CASCADE    | t
+ playback_sessions | playback_sessions_pkey               | p               | PRIMARY KEY (id)                                                     | t
+ playlist_items    | playlist_items_content_id_fkey       | f               | FOREIGN KEY (content_id) REFERENCES content(id) ON DELETE CASCADE    | t
+ playlist_items    | playlist_items_pkey                  | p               | PRIMARY KEY (playlist_id, content_id)                                | t
+ playlist_items    | playlist_items_playlist_id_fkey      | f               | FOREIGN KEY (playlist_id) REFERENCES playlists(id) ON DELETE CASCADE | t
+ playlists         | playlists_pkey                       | p               | PRIMARY KEY (id)                                                     | t
+ playlists         | playlists_user_id_name_key           | u               | UNIQUE (user_id, name)                                               | t
+ processing_jobs   | processing_jobs_asset_id_fkey        | f               | FOREIGN KEY (asset_id) REFERENCES media_assets(id) ON DELETE CASCADE | t
+ processing_jobs   | processing_jobs_idempotency_key_key  | u               | UNIQUE (idempotency_key)                                             | t
+ processing_jobs   | processing_jobs_pkey                 | p               | PRIMARY KEY (id)                                                     | t
+ schema_migrations | schema_migrations_pkey               | p               | PRIMARY KEY (filename)                                               | t
+ subscriptions     | subscriptions_pkey                   | p               | PRIMARY KEY (id)                                                     | t
+ watch_history     | watch_history_content_id_fkey        | f               | FOREIGN KEY (content_id) REFERENCES content(id) ON DELETE CASCADE    | t
+ watch_history     | watch_history_pkey                   | p               | PRIMARY KEY (id)                                                     | t
+ watch_history     | watch_history_user_id_content_id_key | u               | UNIQUE (user_id, content_id)                                         | t
+(19 rows)
+

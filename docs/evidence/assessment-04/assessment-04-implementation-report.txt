@@ -1,0 +1,36 @@
+StreamSphere Assessment 04 — Authentication and RBAC implementation
+
+Implemented:
+- users table with unique normalized email, password hash, role and account status.
+- Refresh token persistence using SHA-256 token hashes.
+- Access JWT with issuer, audience, algorithm restriction and 15-minute expiry.
+- Refresh token rotation and revocation.
+- Password hashing using bcryptjs with cost factor 12.
+- Registration defaults to customer role; client cannot choose privileged roles.
+- Login, register, refresh, logout and authenticated profile endpoints.
+- Database-backed active-account check on protected requests.
+- Role middleware for customer, content_editor and admin.
+- Content creation restricted to content_editor and admin.
+- Administrative and editor resource access restrictions.
+- Authentication endpoint rate limiting.
+- Security response headers and sensitive-log redaction retained.
+- JWT secret stored in local backend .env and excluded from evidence.
+
+Migration:
+003_authentication_rbac.sql
+
+API:
+POST /api/v1/auth/register
+POST /api/v1/auth/login
+POST /api/v1/auth/refresh
+POST /api/v1/auth/logout
+GET  /api/v1/auth/me
+GET  /api/v1/admin/identity-check
+
+Important limitations:
+- The in-memory rate limiter is per-process and is not distributed.
+- Generic user-owned resource endpoints are administrator-only; user-scoped CRUD is not claimed.
+- No admin account is created by public registration.
+- Refresh tokens are returned in JSON; production browser deployment should use secure HttpOnly cookies.
+- Access JWTs remain valid until expiry after logout; refresh-token revocation prevents further refresh.
+- Tenant isolation and row-level security are not claimed.

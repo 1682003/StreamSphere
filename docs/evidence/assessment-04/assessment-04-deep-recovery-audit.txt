@@ -1,0 +1,713 @@
+========== ASSESSMENT 04 DEEP RECOVERY AUDIT ==========
+Timestamp: 2026-12-14 19:48:38
+
+========== src\middleware\rate-limit.js ==========
+const buckets = new Map();
+
+export function rateLimit({
+  windowMs = 60_000,
+  max = 10,
+  keyPrefix = "default"
+} = {}) {
+  return function rateLimitMiddleware(req, res, next) {
+    const now = Date.now();
+    const key = `${keyPrefix}:${req.ip}`;
+
+    let bucket = buckets.get(key);
+
+    if (!bucket || bucket.resetAt <= now) {
+      bucket = { count: 0, resetAt: now + windowMs };
+      buckets.set(key, bucket);
+    }
+
+    bucket.count += 1;
+
+    res.setHeader("RateLimit-Limit", String(max));
+    res.setHeader("RateLimit-Remaining", String(Math.max(0, max - bucket.count)));
+    res.setHeader("RateLimit-Reset", String(Math.ceil(bucket.resetAt / 1000)));
+
+    if (bucket.count > max) {
+      return res.status(429).json({
+        error: {
+          code: "RATE_LIMIT_EXCEEDED",
+          message: "Too many requests. Try again later.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    return next();
+  };
+}
+
+========== src\validators\catalog.js ==========
+import { z } from "zod";
+
+export const catalogQuerySchema = z.object({
+  search: z.string().trim().max(100).optional(),
+  category: z.string().trim().max(60).optional(),
+  page: z.coerce.number().int().min(1).max(10000).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+  sort: z.enum(["newest", "title"]).default("newest")
+});
+
+export const contentCreateSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  description: z.string().trim().max(5000).default(""),
+  category: z.string().trim().min(1).max(60),
+  contentType: z.enum(["movie", "series", "documentary"]).default("movie"),
+  releaseYear: z.number().int().min(1888).max(2100).optional(),
+  durationSeconds: z.number().int().positive().max(86400).optional(),
+  posterUrl: z.string().url().max(2048).optional(),
+  status: z.enum(["draft", "published", "archived"]).default("draft")
+});
+
+========== src\services\catalog-service.js ==========
+import { query } from "../config/database.js";
+
+export async function listCatalog(filters) {
+  const conditions = ["status = 'published'"];
+  const params = [];
+
+  if (filters.search) {
+    params.push(`%${filters.search}%`);
+    conditions.push(
+      `(title ILIKE $${params.length} OR description ILIKE $${params.length})`
+    );
+  }
+
+  if (filters.category) {
+    params.push(filters.category);
+    conditions.push(`category = $${params.length}`);
+  }
+
+  const where = conditions.join(" AND ");
+  const offset = (filters.page - 1) * filters.limit;
+
+  const countResult = await query(
+    `SELECT COUNT(*)::int AS total FROM content WHERE ${where}`,
+    params
+  );
+
+  const orderBy =
+    filters.sort === "title"
+      ? "title ASC"
+      : "created_at DESC";
+
+  const dataParams = [...params, filters.limit, offset];
+
+  const dataResult = await query(
+    `SELECT id, title, description, category, content_type,
+            release_year, duration_seconds, poster_url, created_at
+       FROM content
+      WHERE ${where}
+      ORDER BY ${orderBy}
+      LIMIT $${params.length + 1}
+      OFFSET $${params.length + 2}`,
+    dataParams
+  );
+
+  return {
+    items: dataResult.rows,
+    pagination: {
+      page: filters.page,
+      limit: filters.limit,
+      total: countResult.rows[0].total,
+      totalPages: Math.ceil(countResult.rows[0].total / filters.limit)
+    }
+  };
+}
+
+export async function getPublishedContent(id) {
+  const result = await query(
+    `SELECT id, title, description, category, content_type,
+            release_year, duration_seconds, poster_url, created_at
+       FROM content
+      WHERE id = $1 AND status = 'published'`,
+    [id]
+  );
+
+  return result.rows[0] || null;
+}
+
+export async function createContent(data) {
+  const result = await query(
+    `INSERT INTO content
+       (title, description, category, content_type, release_year,
+        duration_seconds, poster_url, status)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+     RETURNING id, title, description, category, content_type,
+               release_year, duration_seconds, poster_url, status, created_at`,
+    [
+      data.title,
+      data.description,
+      data.category,
+      data.contentType,
+      data.releaseYear ?? null,
+      data.durationSeconds ?? null,
+      data.posterUrl ?? null,
+      data.status
+    ]
+  );
+
+  return result.rows[0];
+}
+
+========== src\db-migrate.js ==========
+import "dotenv/config";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import pg from "pg";
+
+const { Pool } = pg;
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error("DATABASE_URL is required to run migrations.");
+}
+
+const pool = new Pool({ connectionString });
+const directory = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "migrations"
+);
+
+try {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      filename TEXT PRIMARY KEY,
+      applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  const files = (await fs.readdir(directory))
+    .filter((file) => file.endsWith(".sql"))
+    .sort();
+
+  for (const filename of files) {
+    const exists = await pool.query(
+      "SELECT 1 FROM schema_migrations WHERE filename = $1",
+      [filename]
+    );
+
+    if (exists.rowCount > 0) {
+      console.log(`[SKIP] ${filename}`);
+      continue;
+    }
+
+    const sql = await fs.readFile(path.join(directory, filename), "utf8");
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+      await client.query(sql);
+      await client.query(
+        "INSERT INTO schema_migrations(filename) VALUES($1)",
+        [filename]
+      );
+      await client.query("COMMIT");
+      console.log(`[PASS] ${filename}`);
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+} finally {
+  await pool.end();
+}
+
+========== migrations\001_initial_schema.sql ==========
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+CREATE TABLE IF NOT EXISTS content (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title VARCHAR(200) NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    category VARCHAR(60) NOT NULL,
+    content_type VARCHAR(30) NOT NULL
+        CHECK (content_type IN ('movie', 'series', 'documentary')),
+    release_year INTEGER
+        CHECK (release_year IS NULL OR release_year BETWEEN 1888 AND 2100),
+    duration_seconds INTEGER
+        CHECK (duration_seconds IS NULL OR duration_seconds > 0),
+    poster_url TEXT,
+    status VARCHAR(20) NOT NULL DEFAULT 'draft'
+        CHECK (status IN ('draft', 'published', 'archived')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_content_published_created
+    ON content (created_at DESC)
+    WHERE status = 'published';
+
+CREATE INDEX IF NOT EXISTS idx_content_category_published
+    ON content (category, created_at DESC)
+    WHERE status = 'published';
+
+CREATE INDEX IF NOT EXISTS idx_content_title_search
+    ON content USING GIN (to_tsvector('english', title));
+
+CREATE TABLE IF NOT EXISTS media_assets (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    content_id UUID NOT NULL REFERENCES content(id) ON DELETE CASCADE,
+    storage_key TEXT NOT NULL UNIQUE,
+    asset_type VARCHAR(30) NOT NULL
+        CHECK (asset_type IN ('source', 'thumbnail', 'subtitle', 'rendition')),
+    mime_type VARCHAR(150) NOT NULL,
+    file_size_bytes BIGINT CHECK (file_size_bytes IS NULL OR file_size_bytes >= 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_media_assets_content
+    ON media_assets(content_id);
+
+CREATE TABLE IF NOT EXISTS processing_jobs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    asset_id UUID NOT NULL REFERENCES media_assets(id) ON DELETE CASCADE,
+    job_type VARCHAR(40) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'queued'
+        CHECK (status IN ('queued', 'running', 'completed', 'failed')),
+    attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    idempotency_key VARCHAR(200) NOT NULL UNIQUE,
+    error_message TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_processing_jobs_status
+    ON processing_jobs(status, created_at);
+
+CREATE TABLE IF NOT EXISTS subscriptions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    plan_code VARCHAR(50) NOT NULL,
+    status VARCHAR(20) NOT NULL
+        CHECK (status IN ('trialing', 'active', 'past_due', 'cancelled', 'expired')),
+    starts_at TIMESTAMPTZ NOT NULL,
+    ends_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (ends_at > starts_at)
+);
+
+CREATE INDEX IF NOT EXISTS idx_subscriptions_user_active
+    ON subscriptions(user_id, ends_at DESC);
+
+CREATE TABLE IF NOT EXISTS playlists (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(user_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS playlist_items (
+    playlist_id UUID NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
+    content_id UUID NOT NULL REFERENCES content(id) ON DELETE CASCADE,
+    added_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY(playlist_id, content_id)
+);
+
+CREATE TABLE IF NOT EXISTS watch_history (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    content_id UUID NOT NULL REFERENCES content(id) ON DELETE CASCADE,
+    position_seconds INTEGER NOT NULL DEFAULT 0 CHECK (position_seconds >= 0),
+    completed BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(user_id, content_id)
+);
+
+CREATE TABLE IF NOT EXISTS playback_sessions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    content_id UUID NOT NULL REFERENCES content(id) ON DELETE CASCADE,
+    device_id VARCHAR(200) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'active'
+        CHECK (status IN ('active', 'expired', 'revoked')),
+    started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_playback_sessions_user_active
+    ON playback_sessions(user_id, expires_at)
+    WHERE status = 'active';
+
+========== migrations\002_media_database_hardening.sql ==========
+BEGIN;
+
+CREATE INDEX IF NOT EXISTS idx_processing_jobs_asset_id
+    ON processing_jobs(asset_id);
+
+CREATE INDEX IF NOT EXISTS idx_playback_sessions_content
+    ON playback_sessions(content_id);
+
+CREATE INDEX IF NOT EXISTS idx_playlist_items_content
+    ON playlist_items(content_id);
+
+CREATE INDEX IF NOT EXISTS idx_watch_history_content
+    ON watch_history(content_id);
+
+ALTER TABLE content
+    ADD CONSTRAINT content_title_nonempty_check
+    CHECK (length(btrim(title)) > 0);
+
+ALTER TABLE content
+    ADD CONSTRAINT content_category_nonempty_check
+    CHECK (length(btrim(category)) > 0);
+
+ALTER TABLE media_assets
+    ADD CONSTRAINT media_assets_storage_key_nonempty_check
+    CHECK (length(btrim(storage_key)) > 0);
+
+ALTER TABLE media_assets
+    ADD CONSTRAINT media_assets_mime_type_nonempty_check
+    CHECK (length(btrim(mime_type)) > 0);
+
+ALTER TABLE processing_jobs
+    ADD CONSTRAINT processing_jobs_job_type_nonempty_check
+    CHECK (length(btrim(job_type)) > 0);
+
+ALTER TABLE processing_jobs
+    ADD CONSTRAINT processing_jobs_idempotency_key_nonempty_check
+    CHECK (length(btrim(idempotency_key)) > 0);
+
+ALTER TABLE playlists
+    ADD CONSTRAINT playlists_name_nonempty_check
+    CHECK (length(btrim(name)) > 0);
+
+ALTER TABLE subscriptions
+    ADD CONSTRAINT subscriptions_plan_code_nonempty_check
+    CHECK (length(btrim(plan_code)) > 0);
+
+ALTER TABLE playback_sessions
+    ADD CONSTRAINT playback_sessions_expiry_after_start_check
+    CHECK (expires_at > started_at);
+
+CREATE OR REPLACE FUNCTION public.streamsphere_set_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS trg_content_updated_at ON content;
+
+CREATE TRIGGER trg_content_updated_at
+BEFORE UPDATE ON content
+FOR EACH ROW
+EXECUTE FUNCTION public.streamsphere_set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_processing_jobs_updated_at ON processing_jobs;
+
+CREATE TRIGGER trg_processing_jobs_updated_at
+BEFORE UPDATE ON processing_jobs
+FOR EACH ROW
+EXECUTE FUNCTION public.streamsphere_set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_watch_history_updated_at ON watch_history;
+
+CREATE TRIGGER trg_watch_history_updated_at
+BEFORE UPDATE ON watch_history
+FOR EACH ROW
+EXECUTE FUNCTION public.streamsphere_set_updated_at();
+
+COMMIT;
+
+========== migrations\003_authentication_rbac.sql ==========
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email VARCHAR(254) NOT NULL,
+    password_hash TEXT NOT NULL,
+    role VARCHAR(30) NOT NULL DEFAULT 'customer',
+    status VARCHAR(20) NOT NULL DEFAULT 'active',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT users_email_unique UNIQUE (email),
+    CONSTRAINT users_email_nonempty_check CHECK (length(trim(email)) > 0),
+    CONSTRAINT users_password_hash_nonempty_check CHECK (length(password_hash) > 0),
+    CONSTRAINT users_role_check CHECK (role IN ('customer', 'content_editor', 'admin')),
+    CONSTRAINT users_status_check CHECK (status IN ('active', 'disabled'))
+);
+
+CREATE TABLE auth_refresh_tokens (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    revoked_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT auth_refresh_token_hash_nonempty_check CHECK (length(trim(token_hash)) = 64)
+);
+
+CREATE INDEX idx_auth_refresh_tokens_user_id
+    ON auth_refresh_tokens(user_id);
+
+CREATE INDEX idx_auth_refresh_tokens_active
+    ON auth_refresh_tokens(user_id, expires_at)
+    WHERE revoked_at IS NULL;
+
+CREATE INDEX idx_users_role_status
+    ON users(role, status);
+
+CREATE OR REPLACE FUNCTION set_users_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_users_updated_at
+BEFORE UPDATE ON users
+FOR EACH ROW
+EXECUTE FUNCTION set_users_updated_at();
+
+========== tests\api.test.js ==========
+import { describe, it, expect } from "vitest";
+import request from "supertest";
+import { app } from "../src/app.js";
+
+describe("StreamSphere API foundation", () => {
+  it("returns API health", async () => {
+    const response = await request(app).get("/api/v1/health");
+
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe("ok");
+    expect(response.body.service).toBe("streamsphere-api");
+    expect(response.headers["x-request-id"]).toBeTruthy();
+  });
+
+  it("preserves a valid incoming request ID", async () => {
+    const response = await request(app)
+      .get("/api/v1/health")
+      .set("x-request-id", "assessment02-test-001");
+
+    expect(response.headers["x-request-id"]).toBe("assessment02-test-001");
+  });
+
+  it("replaces an invalid incoming request ID", async () => {
+    const response = await request(app)
+      .get("/api/v1/health")
+      .set("x-request-id", "invalid request id!");
+
+    expect(response.status).toBe(200);
+    expect(response.headers["x-request-id"]).not.toBe("invalid request id!");
+  });
+
+  it("returns a consistent 404 response", async () => {
+    const response = await request(app).get("/api/v1/not-a-route");
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("NOT_FOUND");
+    expect(response.body.error.requestId).toBeTruthy();
+  });
+
+  it("rejects invalid catalog pagination", async () => {
+    const response = await request(app)
+      .get("/api/v1/catalog?page=-1");
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("rejects excessive catalog page size", async () => {
+    const response = await request(app)
+      .get("/api/v1/catalog?limit=500");
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("reports readiness as unavailable when database is not configured", async () => {
+    if (process.env.DATABASE_URL) {
+      return;
+    }
+
+    const response = await request(app).get("/api/v1/ready");
+
+    expect(response.status).toBe(503);
+    expect(response.body.status).toBe("not_ready");
+  });
+});
+describe("Resource API routes", () => {
+  it("rejects unsupported resource names", async () => {
+    const response = await request(app).get("/api/v1/resources/not-a-resource");
+
+    expect(response.status).toBe(404);
+    expect(response.body.code).toBe("RESOURCE_NOT_FOUND");
+  });
+
+  it("rejects invalid pagination limits", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets?limit=500");
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("rejects negative pagination offsets", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets?offset=-1");
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("rejects malformed resource UUIDs", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets/not-a-uuid");
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("INVALID_RESOURCE_ID");
+  });
+
+  it("protects media assets from unauthenticated access", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets");
+
+    expect(response.status).toBe(403);
+    expect(response.body.code).toBe("AUTHORIZATION_REQUIRED");
+  });
+
+  it("blocks unauthenticated catalog creation", async () => {
+    const response = await request(app)
+      .post("/api/v1/catalog")
+      .send({
+        title: "Unauthorized assessment test",
+        category: "Testing"
+      });
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("AUTHENTICATION_REQUIRED");
+  });
+});
+
+
+========== package.json ==========
+{
+  "name": "streamsphere-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "vitest run",
+    "db:migrate": "node src/db-migrate.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.16.3",
+    "pino": "^9.9.0",
+    "pino-http": "^10.5.0",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4",
+    "vitest": "^5.1.2"
+  }
+}
+
+
+========== ENVIRONMENT KEY STATUS ==========
+DATABASE_URL=CONFIGURED
+JWT_ACCESS_SECRET=EMPTY
+JWT_ISSUER=MISSING
+JWT_AUDIENCE=MISSING
+NODE_ENV=CONFIGURED
+
+========== DATABASE TABLE AND COLUMN INVENTORY ==========
+     table_name      |   column_name    |        data_type         | is_nullable
+---------------------+------------------+--------------------------+-------------
+ auth_refresh_tokens | id               | uuid                     | NO
+ auth_refresh_tokens | user_id          | uuid                     | NO
+ auth_refresh_tokens | token_hash       | character                | NO
+ auth_refresh_tokens | expires_at       | timestamp with time zone | NO
+ auth_refresh_tokens | revoked_at       | timestamp with time zone | YES
+ auth_refresh_tokens | created_at       | timestamp with time zone | NO
+ content             | id               | uuid                     | NO
+ content             | title            | character varying        | NO
+ content             | description      | text                     | NO
+ content             | category         | character varying        | NO
+ content             | content_type     | character varying        | NO
+ content             | release_year     | integer                  | YES
+ content             | duration_seconds | integer                  | YES
+ content             | poster_url       | text                     | YES
+ content             | status           | character varying        | NO
+ content             | created_at       | timestamp with time zone | NO
+ content             | updated_at       | timestamp with time zone | NO
+ media_assets        | id               | uuid                     | NO
+ media_assets        | content_id       | uuid                     | NO
+ media_assets        | storage_key      | text                     | NO
+ media_assets        | asset_type       | character varying        | NO
+ media_assets        | mime_type        | character varying        | NO
+ media_assets        | file_size_bytes  | bigint                   | YES
+ media_assets        | created_at       | timestamp with time zone | NO
+ playback_sessions   | id               | uuid                     | NO
+ playback_sessions   | user_id          | uuid                     | NO
+ playback_sessions   | content_id       | uuid                     | NO
+ playback_sessions   | device_id        | character varying        | NO
+ playback_sessions   | status           | character varying        | NO
+ playback_sessions   | started_at       | timestamp with time zone | NO
+ playback_sessions   | expires_at       | timestamp with time zone | NO
+ playlist_items      | playlist_id      | uuid                     | NO
+ playlist_items      | content_id       | uuid                     | NO
+ playlist_items      | added_at         | timestamp with time zone | NO
+ playlists           | id               | uuid                     | NO
+ playlists           | user_id          | uuid                     | NO
+ playlists           | name             | character varying        | NO
+ playlists           | created_at       | timestamp with time zone | NO
+ processing_jobs     | id               | uuid                     | NO
+ processing_jobs     | asset_id         | uuid                     | NO
+ processing_jobs     | job_type         | character varying        | NO
+ processing_jobs     | status           | character varying        | NO
+ processing_jobs     | attempts         | integer                  | NO
+ processing_jobs     | idempotency_key  | character varying        | NO
+ processing_jobs     | error_message    | text                     | YES
+ processing_jobs     | created_at       | timestamp with time zone | NO
+ processing_jobs     | updated_at       | timestamp with time zone | NO
+ schema_migrations   | filename         | text                     | NO
+ schema_migrations   | applied_at       | timestamp with time zone | NO
+ subscriptions       | id               | uuid                     | NO
+ subscriptions       | user_id          | uuid                     | NO
+ subscriptions       | plan_code        | character varying        | NO
+ subscriptions       | status           | character varying        | NO
+ subscriptions       | starts_at        | timestamp with time zone | NO
+ subscriptions       | ends_at          | timestamp with time zone | NO
+ subscriptions       | created_at       | timestamp with time zone | NO
+ users               | id               | uuid                     | NO
+ users               | email            | character varying        | NO
+ users               | password_hash    | text                     | NO
+ users               | role             | character varying        | NO
+ users               | status           | character varying        | NO
+ users               | created_at       | timestamp with time zone | NO
+ users               | updated_at       | timestamp with time zone | NO
+ watch_history       | id               | uuid                     | NO
+ watch_history       | user_id          | uuid                     | NO
+ watch_history       | content_id       | uuid                     | NO
+ watch_history       | position_seconds | integer                  | NO
+ watch_history       | completed        | boolean                  | NO
+ watch_history       | updated_at       | timestamp with time zone | NO
+(69 rows)
+
+
+========== CURRENT TEST EXECUTION ==========
+
+========== DEPENDENCY LOCK STATUS ==========
+package-lock.json=FOUND
+npm-shrinkwrap.json=NOT_FOUND
+
+========== DEEP AUDIT COMPLETE ==========
