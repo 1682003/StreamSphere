@@ -1,0 +1,1471 @@
+﻿
+========== DATABASE COLUMNS ==========
+table_name|ordinal_position|column_name|data_type|is_nullable|column_default
+content|1|id|uuid|NO|gen_random_uuid()
+content|2|title|character varying|NO|
+content|3|description|text|NO|''::text
+content|4|category|character varying|NO|
+content|5|content_type|character varying|NO|
+content|6|release_year|integer|YES|
+content|7|duration_seconds|integer|YES|
+content|8|poster_url|text|YES|
+content|9|status|character varying|NO|'draft'::character varying
+content|10|created_at|timestamp with time zone|NO|now()
+content|11|updated_at|timestamp with time zone|NO|now()
+media_assets|1|id|uuid|NO|gen_random_uuid()
+media_assets|2|content_id|uuid|NO|
+media_assets|3|storage_key|text|NO|
+media_assets|4|asset_type|character varying|NO|
+media_assets|5|mime_type|character varying|NO|
+media_assets|6|file_size_bytes|bigint|YES|
+media_assets|7|created_at|timestamp with time zone|NO|now()
+playback_sessions|1|id|uuid|NO|gen_random_uuid()
+playback_sessions|2|user_id|uuid|NO|
+playback_sessions|3|content_id|uuid|NO|
+playback_sessions|4|device_id|character varying|NO|
+playback_sessions|5|status|character varying|NO|'active'::character varying
+playback_sessions|6|started_at|timestamp with time zone|NO|now()
+playback_sessions|7|expires_at|timestamp with time zone|NO|
+subscriptions|1|id|uuid|NO|gen_random_uuid()
+subscriptions|2|user_id|uuid|NO|
+subscriptions|3|plan_code|character varying|NO|
+subscriptions|4|status|character varying|NO|
+subscriptions|5|starts_at|timestamp with time zone|NO|
+subscriptions|6|ends_at|timestamp with time zone|NO|
+subscriptions|7|created_at|timestamp with time zone|NO|now()
+users|1|id|uuid|NO|gen_random_uuid()
+users|2|email|character varying|NO|
+users|3|password_hash|text|NO|
+users|4|role|character varying|NO|'customer'::character varying
+users|5|status|character varying|NO|'active'::character varying
+users|6|created_at|timestamp with time zone|NO|now()
+users|7|updated_at|timestamp with time zone|NO|now()
+watch_history|1|id|uuid|NO|gen_random_uuid()
+watch_history|2|user_id|uuid|NO|
+watch_history|3|content_id|uuid|NO|
+watch_history|4|position_seconds|integer|NO|0
+watch_history|5|completed|boolean|NO|false
+watch_history|6|updated_at|timestamp with time zone|NO|now()
+(45 rows)
+
+========== DATABASE CONSTRAINTS ==========
+table_name|constraint_name|constraint_type|column_name
+content|content_category_nonempty_check|CHECK|
+content|content_category_not_null|CHECK|
+content|content_content_type_check|CHECK|
+content|content_content_type_not_null|CHECK|
+content|content_created_at_not_null|CHECK|
+content|content_description_not_null|CHECK|
+content|content_duration_seconds_check|CHECK|
+content|content_id_not_null|CHECK|
+content|content_pkey|PRIMARY KEY|id
+content|content_release_year_check|CHECK|
+content|content_status_check|CHECK|
+content|content_status_not_null|CHECK|
+content|content_title_nonempty_check|CHECK|
+content|content_title_not_null|CHECK|
+content|content_updated_at_not_null|CHECK|
+playback_sessions|playback_sessions_content_id_fkey|FOREIGN KEY|content_id
+playback_sessions|playback_sessions_content_id_not_null|CHECK|
+playback_sessions|playback_sessions_device_id_not_null|CHECK|
+playback_sessions|playback_sessions_expires_at_not_null|CHECK|
+playback_sessions|playback_sessions_expiry_after_start_check|CHECK|
+playback_sessions|playback_sessions_id_not_null|CHECK|
+playback_sessions|playback_sessions_pkey|PRIMARY KEY|id
+playback_sessions|playback_sessions_started_at_not_null|CHECK|
+playback_sessions|playback_sessions_status_check|CHECK|
+playback_sessions|playback_sessions_status_not_null|CHECK|
+playback_sessions|playback_sessions_user_id_fkey|FOREIGN KEY|user_id
+playback_sessions|playback_sessions_user_id_not_null|CHECK|
+subscriptions|subscriptions_check|CHECK|
+subscriptions|subscriptions_created_at_not_null|CHECK|
+subscriptions|subscriptions_ends_at_not_null|CHECK|
+subscriptions|subscriptions_id_not_null|CHECK|
+subscriptions|subscriptions_pkey|PRIMARY KEY|id
+subscriptions|subscriptions_plan_code_nonempty_check|CHECK|
+subscriptions|subscriptions_plan_code_not_null|CHECK|
+subscriptions|subscriptions_starts_at_not_null|CHECK|
+subscriptions|subscriptions_status_check|CHECK|
+subscriptions|subscriptions_status_not_null|CHECK|
+subscriptions|subscriptions_user_id_fkey|FOREIGN KEY|user_id
+subscriptions|subscriptions_user_id_not_null|CHECK|
+watch_history|watch_history_completed_not_null|CHECK|
+watch_history|watch_history_content_id_fkey|FOREIGN KEY|content_id
+watch_history|watch_history_content_id_not_null|CHECK|
+watch_history|watch_history_id_not_null|CHECK|
+watch_history|watch_history_pkey|PRIMARY KEY|id
+watch_history|watch_history_position_seconds_check|CHECK|
+watch_history|watch_history_position_seconds_not_null|CHECK|
+watch_history|watch_history_updated_at_not_null|CHECK|
+watch_history|watch_history_user_id_content_id_key|UNIQUE|user_id
+watch_history|watch_history_user_id_content_id_key|UNIQUE|content_id
+watch_history|watch_history_user_id_fkey|FOREIGN KEY|user_id
+watch_history|watch_history_user_id_not_null|CHECK|
+(51 rows)
+
+========== DATABASE INDEXES ==========
+tablename|indexname|indexdef
+content|content_pkey|CREATE UNIQUE INDEX content_pkey ON public.content USING btree (id)
+content|idx_content_category_published|CREATE INDEX idx_content_category_published ON public.content USING btree (category, created_at DESC) WHERE ((status)::text = 'published'::text)
+content|idx_content_published_created|CREATE INDEX idx_content_published_created ON public.content USING btree (created_at DESC) WHERE ((status)::text = 'published'::text)
+content|idx_content_title_search|CREATE INDEX idx_content_title_search ON public.content USING gin (to_tsvector('english'::regconfig, (title)::text))
+playback_sessions|idx_playback_sessions_content|CREATE INDEX idx_playback_sessions_content ON public.playback_sessions USING btree (content_id)
+playback_sessions|idx_playback_sessions_user_active|CREATE INDEX idx_playback_sessions_user_active ON public.playback_sessions USING btree (user_id, expires_at) WHERE ((status)::text = 'active'::text)
+playback_sessions|idx_playback_sessions_user_id|CREATE INDEX idx_playback_sessions_user_id ON public.playback_sessions USING btree (user_id)
+playback_sessions|playback_sessions_pkey|CREATE UNIQUE INDEX playback_sessions_pkey ON public.playback_sessions USING btree (id)
+subscriptions|idx_subscriptions_user_active|CREATE INDEX idx_subscriptions_user_active ON public.subscriptions USING btree (user_id, ends_at DESC)
+subscriptions|idx_subscriptions_user_id|CREATE INDEX idx_subscriptions_user_id ON public.subscriptions USING btree (user_id)
+subscriptions|subscriptions_pkey|CREATE UNIQUE INDEX subscriptions_pkey ON public.subscriptions USING btree (id)
+watch_history|idx_watch_history_content|CREATE INDEX idx_watch_history_content ON public.watch_history USING btree (content_id)
+watch_history|idx_watch_history_user_id|CREATE INDEX idx_watch_history_user_id ON public.watch_history USING btree (user_id)
+watch_history|watch_history_pkey|CREATE UNIQUE INDEX watch_history_pkey ON public.watch_history USING btree (id)
+watch_history|watch_history_user_id_content_id_key|CREATE UNIQUE INDEX watch_history_user_id_content_id_key ON public.watch_history USING btree (user_id, content_id)
+(15 rows)
+
+========== RESOURCES ROUTER ==========
+import { Router } from "express";
+import { query } from "../config/database.js";
+import { requireAuth } from "../middleware/authenticate.js";
+
+const router = Router();
+
+const RESOURCES = Object.freeze({
+  "media-assets": {
+    table: "media_assets",
+    access: "editor",
+    hasId: true
+  },
+  "processing-jobs": {
+    table: "processing_jobs",
+    access: "editor",
+    hasId: true
+  },
+  "subscriptions": {
+    table: "subscriptions",
+    access: "owner",
+    hasId: true
+  },
+  "playlists": {
+    table: "playlists",
+    access: "owner",
+    hasId: true
+  },
+  "watch-history": {
+    table: "watch_history",
+    access: "owner",
+    hasId: true
+  },
+  "playback-sessions": {
+    table: "playback_sessions",
+    access: "owner",
+    hasId: true
+  },
+  "playlist-items": {
+    table: "playlist_items",
+    access: "playlist-owner",
+    hasId: false
+  }
+});
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function sendError(res, status, code, message, requestId) {
+  return res.status(status).json({
+    code,
+    message,
+    requestId,
+    error: { code, message, requestId }
+  });
+}
+
+function validateResource(req, res, next) {
+  const config = RESOURCES[req.params.resource];
+
+  if (!config) {
+    return sendError(
+      res, 404, "RESOURCE_NOT_FOUND",
+      "Requested resource is not supported.", req.requestId
+    );
+  }
+
+  req.resourceConfig = config;
+  return next();
+}
+
+function validatePagination(req, res, next) {
+  const limit = Number(req.query.limit ?? 20);
+  const offset = Number(req.query.offset ?? 0);
+
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    return sendError(
+      res, 400, "VALIDATION_ERROR",
+      "limit must be an integer between 1 and 100.", req.requestId
+    );
+  }
+
+  if (!Number.isInteger(offset) || offset < 0) {
+    return sendError(
+      res, 400, "VALIDATION_ERROR",
+      "offset must be a non-negative integer.", req.requestId
+    );
+  }
+
+  req.pagination = { limit, offset };
+  return next();
+}
+
+function validateUuid(value) {
+  return typeof value === "string" && UUID_PATTERN.test(value);
+}
+
+function authorizeResource(req, res, next) {
+  const config = req.resourceConfig;
+  const role = req.user?.role;
+
+  if (!role) {
+    return sendError(
+      res, 401, "AUTHENTICATION_REQUIRED",
+      "Authentication is required.", req.requestId
+    );
+  }
+
+  if (config.access === "editor" &&
+      !["content_editor", "admin"].includes(role)) {
+    return sendError(
+      res, 403, "FORBIDDEN",
+      "Content editor or administrator access is required.",
+      req.requestId
+    );
+  }
+
+  if (config.access === "owner" &&
+      !["customer", "admin"].includes(role)) {
+    return sendError(
+      res, 403, "FORBIDDEN",
+      "This resource is not available to your role.",
+      req.requestId
+    );
+  }
+
+  if (config.access === "playlist-owner" &&
+      !["customer", "admin"].includes(role)) {
+    return sendError(
+      res, 403, "FORBIDDEN",
+      "Playlist access is not available to your role.",
+      req.requestId
+    );
+  }
+
+  return next();
+}
+
+function ownerClause(req, alias = "") {
+  if (req.user.role === "admin") {
+    return { sql: "", params: [] };
+  }
+
+  const column = alias ? `${alias}.user_id` : "user_id";
+  return {
+    sql: ` WHERE ${column} = $1`,
+    params: [req.user.id]
+  };
+}
+
+router.get(
+  "/:resource",
+  validateResource,
+  validatePagination,
+  requireAuth,
+  authorizeResource,
+  async (req, res, next) => {
+    try {
+      const { limit, offset } = req.pagination;
+      const config = req.resourceConfig;
+      let result;
+
+      if (config.access === "owner") {
+        const owner = ownerClause(req);
+
+        result = await query(
+          `SELECT * FROM ${config.table}${owner.sql}
+           ORDER BY created_at DESC
+           LIMIT $${owner.params.length + 1}
+           OFFSET $${owner.params.length + 2}`,
+          [...owner.params, limit, offset]
+        );
+      } else if (config.access === "playlist-owner") {
+        const owner = req.user.role === "admin"
+          ? { sql: "", params: [] }
+          : { sql: "WHERE p.user_id = $1", params: [req.user.id] };
+
+        result = await query(
+          `SELECT pi.*
+             FROM playlist_items pi
+             JOIN playlists p ON p.id = pi.playlist_id
+             ${owner.sql}
+            ORDER BY pi.added_at DESC
+            LIMIT $${owner.params.length + 1}
+            OFFSET $${owner.params.length + 2}`,
+          [...owner.params, limit, offset]
+        );
+      } else {
+        result = await query(
+          `SELECT * FROM ${config.table}
+           ORDER BY created_at DESC
+           LIMIT $1 OFFSET $2`,
+          [limit, offset]
+        );
+      }
+
+      return res.json({
+        status: "success",
+        data: result.rows,
+        pagination: {
+          limit,
+          offset,
+          returned: result.rows.length
+        },
+        requestId: req.requestId
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
+
+// Playlist items use their actual composite key: playlist_id + content_id.
+router.get(
+  "/playlist-items/:playlistId/:contentId",
+  requireAuth,
+  (req, res, next) => {
+    req.params.resource = "playlist-items";
+    req.resourceConfig = RESOURCES["playlist-items"];
+    return authorizeResource(req, res, next);
+  },
+  async (req, res, next) => {
+    try {
+      const { playlistId, contentId } = req.params;
+
+      if (!validateUuid(playlistId) || !validateUuid(contentId)) {
+        return sendError(
+          res, 400, "INVALID_RESOURCE_ID",
+          "Valid playlist and content UUIDs are required.",
+          req.requestId
+        );
+      }
+
+      const isAdmin = req.user.role === "admin";
+      const params = [playlistId, contentId];
+
+      let sql = `
+        SELECT pi.*
+          FROM playlist_items pi
+          JOIN playlists p ON p.id = pi.playlist_id
+         WHERE pi.playlist_id = $1
+           AND pi.content_id = $2`;
+
+      if (!isAdmin) {
+        params.push(req.user.id);
+        sql += " AND p.user_id = $3";
+      }
+
+      const result = await query(sql, params);
+
+      if (!result.rows.length) {
+        return sendError(
+          res, 404, "RESOURCE_NOT_FOUND",
+          "The requested playlist item does not exist.",
+          req.requestId
+        );
+      }
+
+      return res.json({
+        status: "success",
+        data: result.rows[0],
+        requestId: req.requestId
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
+
+function validateResourceId(req, res, next) {
+  const config = req.resourceConfig;
+
+  if (!config.hasId) {
+    return sendError(
+      res, 400, "COMPOSITE_KEY_REQUIRED",
+      "This resource requires its composite identifiers.",
+      req.requestId
+    );
+  }
+
+  if (!validateUuid(req.params.id)) {
+    return sendError(
+      res, 400, "INVALID_RESOURCE_ID",
+      "A valid UUID resource ID is required.",
+      req.requestId
+    );
+  }
+
+  return next();
+}
+
+router.get(
+  "/:resource/:id",
+  validateResource,
+  validateResourceId,
+  requireAuth,
+  authorizeResource,
+  async (req, res, next) => {
+    try {
+      const config = req.resourceConfig;
+
+      if (!config.hasId) {
+        return sendError(
+          res, 400, "COMPOSITE_KEY_REQUIRED",
+          "This resource requires its composite identifiers.",
+          req.requestId
+        );
+      }
+
+      if (!validateUuid(req.params.id)) {
+        return sendError(
+          res, 400, "INVALID_RESOURCE_ID",
+          "A valid UUID resource ID is required.",
+          req.requestId
+        );
+      }
+
+      const params = [req.params.id];
+      let sql = `SELECT * FROM ${config.table} WHERE id = $1`;
+
+      if (config.access === "owner" && req.user.role !== "admin") {
+        params.push(req.user.id);
+        sql += " AND user_id = $2";
+      }
+
+      sql += " LIMIT 1";
+
+      const result = await query(sql, params);
+
+      if (!result.rows.length) {
+        return sendError(
+          res, 404, "RESOURCE_NOT_FOUND",
+          "The requested record does not exist.",
+          req.requestId
+        );
+      }
+
+      return res.json({
+        status: "success",
+        data: result.rows[0],
+        requestId: req.requestId
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+);
+
+export default router;
+
+========== SOURCE: E:\StreamSphere\backend\src\middleware\authenticate.js ==========
+import jwt from "jsonwebtoken";
+import { query } from "../config/database.js";
+
+function getJwtSecret() {
+  const secret = process.env.JWT_ACCESS_SECRET;
+
+  if (!secret || secret.length < 32) {
+    throw new Error("JWT_ACCESS_SECRET must contain at least 32 characters.");
+  }
+
+  return secret;
+}
+
+export async function requireAuth(req, res, next) {
+  try {
+    const header = req.get("authorization") || "";
+    const match = header.match(/^Bearer\s+(.+)$/i);
+
+    if (!match) {
+      return res.status(401).json({
+        error: {
+          code: "AUTHENTICATION_REQUIRED",
+          message: "A valid bearer access token is required.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    let payload;
+
+    try {
+      payload = jwt.verify(match[1], getJwtSecret(), {
+        algorithms: ["HS256"],
+        issuer: "streamsphere-api",
+        audience: "streamsphere-client"
+      });
+    } catch {
+      return res.status(401).json({
+        error: {
+          code: "INVALID_ACCESS_TOKEN",
+          message: "The access token is invalid or expired.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    if (!payload.sub) {
+      return res.status(401).json({
+        error: {
+          code: "INVALID_ACCESS_TOKEN",
+          message: "The access token subject is invalid.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    const result = await query(
+      `SELECT id, email, role, status
+         FROM users
+        WHERE id = $1
+        LIMIT 1`,
+      [payload.sub]
+    );
+
+    const user = result.rows[0];
+
+    if (!user || user.status !== "active") {
+      return res.status(401).json({
+        error: {
+          code: "ACCOUNT_UNAVAILABLE",
+          message: "The account is unavailable.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    req.user = {
+      id: user.id,
+      email: user.email,
+      role: user.role
+    };
+
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export function requireRoles(...allowedRoles) {
+  return function roleAuthorization(req, res, next) {
+    if (!req.user) {
+      return res.status(401).json({
+        error: {
+          code: "AUTHENTICATION_REQUIRED",
+          message: "Authentication is required.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        error: {
+          code: "FORBIDDEN",
+          message: "Your role is not permitted to perform this operation.",
+          requestId: req.requestId
+        }
+      });
+    }
+
+    return next();
+  };
+}
+
+========== SOURCE: E:\StreamSphere\backend\src\app.js ==========
+import recommendationsRouter from ".\/routes\/recommendations.js";
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import pino from "pino";
+import pinoHttp from "pino-http";
+
+import { pool, checkDatabase } from "./config/database.js";
+import { requestContext, notFoundHandler, errorHandler } from "./middleware/request-context.js";
+import { requireAuth, requireRoles } from "./middleware/authenticate.js";
+import { rateLimit } from "./middleware/rate-limit.js";
+import catalogRoutes from "./routes/catalog.js";
+import resourceRoutes from "./routes/resources.js";
+import authRoutes from "./routes/auth.js";
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL || "info",
+  redact: {
+    paths: [
+      "req.headers.authorization",
+      "req.headers.cookie",
+      "req.body.password",
+      "req.body.refreshToken",
+      "res.body.data.accessToken",
+      "res.body.data.refreshToken"
+    ],
+    censor: "[REDACTED]"
+  }
+});
+
+export const app = express();
+
+app.disable("x-powered-by");
+app.use(helmet());
+app.use(cors({
+  origin: (process.env.CORS_ORIGIN || "http://localhost:3000")
+    .split(",")
+    .map((value) => value.trim()),
+  credentials: true
+}));
+app.use(express.json({ limit: "1mb" }));
+app.use(requestContext);
+app.use(pinoHttp({
+  logger,
+  customProps: (req) => ({ requestId: req.requestId })
+}));
+
+app.get("/api/v1/health", (req, res) => {
+  res.json({
+    status: "ok",
+    service: "streamsphere-api",
+    requestId: req.requestId
+  });
+});
+
+app.get("/api/v1/ready", async (req, res, next) => {
+  try {
+    const database = await checkDatabase();
+
+    if (!database.configured || !database.connected) {
+      return res.status(503).json({
+        status: "not_ready",
+        database,
+        requestId: req.requestId
+      });
+    }
+
+    res.json({
+      status: "ready",
+      database,
+      requestId: req.requestId
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.use("/api/v1/auth", rateLimit({
+  windowMs: 60_000,
+  max: 20,
+  keyPrefix: "auth"
+}), authRoutes);
+
+app.use("/api/v1/catalog", catalogRoutes);
+app.use("/api/v1/resources", resourceRoutes);
+app.use("/api/v1/recommendations", recommendationsRouter);
+
+app.get("/api/v1/admin/identity-check",
+  requireAuth,
+  requireRoles("admin"),
+  (req, res) => {
+    res.json({
+      data: { authorized: true, role: req.user.role },
+      requestId: req.requestId
+    });
+  }
+);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+export async function closeApplication() {
+  if (pool) {
+    await pool.end();
+  }
+}
+
+
+
+========== MIGRATION: E:\StreamSphere\backend\migrations\001_initial_schema.sql ==========
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+CREATE TABLE IF NOT EXISTS content (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title VARCHAR(200) NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    category VARCHAR(60) NOT NULL,
+    content_type VARCHAR(30) NOT NULL
+        CHECK (content_type IN ('movie', 'series', 'documentary')),
+    release_year INTEGER
+        CHECK (release_year IS NULL OR release_year BETWEEN 1888 AND 2100),
+    duration_seconds INTEGER
+        CHECK (duration_seconds IS NULL OR duration_seconds > 0),
+    poster_url TEXT,
+    status VARCHAR(20) NOT NULL DEFAULT 'draft'
+        CHECK (status IN ('draft', 'published', 'archived')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_content_published_created
+    ON content (created_at DESC)
+    WHERE status = 'published';
+
+CREATE INDEX IF NOT EXISTS idx_content_category_published
+    ON content (category, created_at DESC)
+    WHERE status = 'published';
+
+CREATE INDEX IF NOT EXISTS idx_content_title_search
+    ON content USING GIN (to_tsvector('english', title));
+
+CREATE TABLE IF NOT EXISTS media_assets (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    content_id UUID NOT NULL REFERENCES content(id) ON DELETE CASCADE,
+    storage_key TEXT NOT NULL UNIQUE,
+    asset_type VARCHAR(30) NOT NULL
+        CHECK (asset_type IN ('source', 'thumbnail', 'subtitle', 'rendition')),
+    mime_type VARCHAR(150) NOT NULL,
+    file_size_bytes BIGINT CHECK (file_size_bytes IS NULL OR file_size_bytes >= 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_media_assets_content
+    ON media_assets(content_id);
+
+CREATE TABLE IF NOT EXISTS processing_jobs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    asset_id UUID NOT NULL REFERENCES media_assets(id) ON DELETE CASCADE,
+    job_type VARCHAR(40) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'queued'
+        CHECK (status IN ('queued', 'running', 'completed', 'failed')),
+    attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    idempotency_key VARCHAR(200) NOT NULL UNIQUE,
+    error_message TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_processing_jobs_status
+    ON processing_jobs(status, created_at);
+
+CREATE TABLE IF NOT EXISTS subscriptions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    plan_code VARCHAR(50) NOT NULL,
+    status VARCHAR(20) NOT NULL
+        CHECK (status IN ('trialing', 'active', 'past_due', 'cancelled', 'expired')),
+    starts_at TIMESTAMPTZ NOT NULL,
+    ends_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (ends_at > starts_at)
+);
+
+CREATE INDEX IF NOT EXISTS idx_subscriptions_user_active
+    ON subscriptions(user_id, ends_at DESC);
+
+CREATE TABLE IF NOT EXISTS playlists (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(user_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS playlist_items (
+    playlist_id UUID NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
+    content_id UUID NOT NULL REFERENCES content(id) ON DELETE CASCADE,
+    added_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY(playlist_id, content_id)
+);
+
+CREATE TABLE IF NOT EXISTS watch_history (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    content_id UUID NOT NULL REFERENCES content(id) ON DELETE CASCADE,
+    position_seconds INTEGER NOT NULL DEFAULT 0 CHECK (position_seconds >= 0),
+    completed BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(user_id, content_id)
+);
+
+CREATE TABLE IF NOT EXISTS playback_sessions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    content_id UUID NOT NULL REFERENCES content(id) ON DELETE CASCADE,
+    device_id VARCHAR(200) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'active'
+        CHECK (status IN ('active', 'expired', 'revoked')),
+    started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_playback_sessions_user_active
+    ON playback_sessions(user_id, expires_at)
+    WHERE status = 'active';
+
+========== MIGRATION: E:\StreamSphere\backend\migrations\002_media_database_hardening.sql ==========
+BEGIN;
+
+CREATE INDEX IF NOT EXISTS idx_processing_jobs_asset_id
+    ON processing_jobs(asset_id);
+
+CREATE INDEX IF NOT EXISTS idx_playback_sessions_content
+    ON playback_sessions(content_id);
+
+CREATE INDEX IF NOT EXISTS idx_playlist_items_content
+    ON playlist_items(content_id);
+
+CREATE INDEX IF NOT EXISTS idx_watch_history_content
+    ON watch_history(content_id);
+
+ALTER TABLE content
+    ADD CONSTRAINT content_title_nonempty_check
+    CHECK (length(btrim(title)) > 0);
+
+ALTER TABLE content
+    ADD CONSTRAINT content_category_nonempty_check
+    CHECK (length(btrim(category)) > 0);
+
+ALTER TABLE media_assets
+    ADD CONSTRAINT media_assets_storage_key_nonempty_check
+    CHECK (length(btrim(storage_key)) > 0);
+
+ALTER TABLE media_assets
+    ADD CONSTRAINT media_assets_mime_type_nonempty_check
+    CHECK (length(btrim(mime_type)) > 0);
+
+ALTER TABLE processing_jobs
+    ADD CONSTRAINT processing_jobs_job_type_nonempty_check
+    CHECK (length(btrim(job_type)) > 0);
+
+ALTER TABLE processing_jobs
+    ADD CONSTRAINT processing_jobs_idempotency_key_nonempty_check
+    CHECK (length(btrim(idempotency_key)) > 0);
+
+ALTER TABLE playlists
+    ADD CONSTRAINT playlists_name_nonempty_check
+    CHECK (length(btrim(name)) > 0);
+
+ALTER TABLE subscriptions
+    ADD CONSTRAINT subscriptions_plan_code_nonempty_check
+    CHECK (length(btrim(plan_code)) > 0);
+
+ALTER TABLE playback_sessions
+    ADD CONSTRAINT playback_sessions_expiry_after_start_check
+    CHECK (expires_at > started_at);
+
+CREATE OR REPLACE FUNCTION public.streamsphere_set_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS trg_content_updated_at ON content;
+
+CREATE TRIGGER trg_content_updated_at
+BEFORE UPDATE ON content
+FOR EACH ROW
+EXECUTE FUNCTION public.streamsphere_set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_processing_jobs_updated_at ON processing_jobs;
+
+CREATE TRIGGER trg_processing_jobs_updated_at
+BEFORE UPDATE ON processing_jobs
+FOR EACH ROW
+EXECUTE FUNCTION public.streamsphere_set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_watch_history_updated_at ON watch_history;
+
+CREATE TRIGGER trg_watch_history_updated_at
+BEFORE UPDATE ON watch_history
+FOR EACH ROW
+EXECUTE FUNCTION public.streamsphere_set_updated_at();
+
+COMMIT;
+
+========== MIGRATION: E:\StreamSphere\backend\migrations\003_authentication_rbac.sql ==========
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email VARCHAR(254) NOT NULL,
+    password_hash TEXT NOT NULL,
+    role VARCHAR(30) NOT NULL DEFAULT 'customer',
+    status VARCHAR(20) NOT NULL DEFAULT 'active',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT users_email_unique UNIQUE (email),
+    CONSTRAINT users_email_nonempty_check CHECK (length(trim(email)) > 0),
+    CONSTRAINT users_password_hash_nonempty_check CHECK (length(password_hash) > 0),
+    CONSTRAINT users_role_check CHECK (role IN ('customer', 'content_editor', 'admin')),
+    CONSTRAINT users_status_check CHECK (status IN ('active', 'disabled'))
+);
+
+CREATE TABLE auth_refresh_tokens (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    revoked_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT auth_refresh_token_hash_nonempty_check CHECK (length(trim(token_hash)) = 64)
+);
+
+CREATE INDEX idx_auth_refresh_tokens_user_id
+    ON auth_refresh_tokens(user_id);
+
+CREATE INDEX idx_auth_refresh_tokens_active
+    ON auth_refresh_tokens(user_id, expires_at)
+    WHERE revoked_at IS NULL;
+
+CREATE INDEX idx_users_role_status
+    ON users(role, status);
+
+CREATE OR REPLACE FUNCTION set_users_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_users_updated_at
+BEFORE UPDATE ON users
+FOR EACH ROW
+EXECUTE FUNCTION set_users_updated_at();
+
+========== MIGRATION: E:\StreamSphere\backend\migrations\004_user_ownership_constraints.sql ==========
+BEGIN;
+
+ALTER TABLE subscriptions
+    ADD CONSTRAINT subscriptions_user_id_fkey
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    NOT VALID;
+
+ALTER TABLE playlists
+    ADD CONSTRAINT playlists_user_id_fkey
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    NOT VALID;
+
+ALTER TABLE watch_history
+    ADD CONSTRAINT watch_history_user_id_fkey
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    NOT VALID;
+
+ALTER TABLE playback_sessions
+    ADD CONSTRAINT playback_sessions_user_id_fkey
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    NOT VALID;
+
+ALTER TABLE subscriptions
+    VALIDATE CONSTRAINT subscriptions_user_id_fkey;
+
+ALTER TABLE playlists
+    VALIDATE CONSTRAINT playlists_user_id_fkey;
+
+ALTER TABLE watch_history
+    VALIDATE CONSTRAINT watch_history_user_id_fkey;
+
+ALTER TABLE playback_sessions
+    VALIDATE CONSTRAINT playback_sessions_user_id_fkey;
+
+CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id
+    ON subscriptions(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_playlists_user_id
+    ON playlists(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_watch_history_user_id
+    ON watch_history(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_playback_sessions_user_id
+    ON playback_sessions(user_id);
+
+COMMIT;
+
+========== MIGRATION RUNNER ==========
+import "dotenv/config";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import pg from "pg";
+
+const { Pool } = pg;
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error("DATABASE_URL is required to run migrations.");
+}
+
+const pool = new Pool({ connectionString });
+const directory = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "migrations"
+);
+
+try {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      filename TEXT PRIMARY KEY,
+      applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  const files = (await fs.readdir(directory))
+    .filter((file) => file.endsWith(".sql"))
+    .sort();
+
+  for (const filename of files) {
+    const exists = await pool.query(
+      "SELECT 1 FROM schema_migrations WHERE filename = $1",
+      [filename]
+    );
+
+    if (exists.rowCount > 0) {
+      console.log(`[SKIP] ${filename}`);
+      continue;
+    }
+
+    const sql = await fs.readFile(path.join(directory, filename), "utf8");
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+      await client.query(sql);
+      await client.query(
+        "INSERT INTO schema_migrations(filename) VALUES($1)",
+        [filename]
+      );
+      await client.query("COMMIT");
+      console.log(`[PASS] ${filename}`);
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+} finally {
+  await pool.end();
+}
+
+========== TEST FILE: E:\StreamSphere\backend\tests\api.test.js ==========
+import { describe, it, expect } from "vitest";
+import request from "supertest";
+import { app } from "../src/app.js";
+
+describe("StreamSphere API foundation", () => {
+  it("returns API health", async () => {
+    const response = await request(app).get("/api/v1/health");
+
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe("ok");
+    expect(response.body.service).toBe("streamsphere-api");
+    expect(response.headers["x-request-id"]).toBeTruthy();
+  });
+
+  it("preserves a valid incoming request ID", async () => {
+    const response = await request(app)
+      .get("/api/v1/health")
+      .set("x-request-id", "assessment02-test-001");
+
+    expect(response.headers["x-request-id"]).toBe("assessment02-test-001");
+  });
+
+  it("replaces an invalid incoming request ID", async () => {
+    const response = await request(app)
+      .get("/api/v1/health")
+      .set("x-request-id", "invalid request id!");
+
+    expect(response.status).toBe(200);
+    expect(response.headers["x-request-id"]).not.toBe("invalid request id!");
+  });
+
+  it("returns a consistent 404 response", async () => {
+    const response = await request(app).get("/api/v1/not-a-route");
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("NOT_FOUND");
+    expect(response.body.error.requestId).toBeTruthy();
+  });
+
+  it("rejects invalid catalog pagination", async () => {
+    const response = await request(app)
+      .get("/api/v1/catalog?page=-1");
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("rejects excessive catalog page size", async () => {
+    const response = await request(app)
+      .get("/api/v1/catalog?limit=500");
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("reports readiness as unavailable when database is not configured", async () => {
+    if (process.env.DATABASE_URL) {
+      return;
+    }
+
+    const response = await request(app).get("/api/v1/ready");
+
+    expect(response.status).toBe(503);
+    expect(response.body.status).toBe("not_ready");
+  });
+});
+describe("Resource API routes", () => {
+  it("rejects unsupported resource names", async () => {
+    const response = await request(app).get("/api/v1/resources/not-a-resource");
+
+    expect(response.status).toBe(404);
+    expect(response.body.code).toBe("RESOURCE_NOT_FOUND");
+  });
+
+  it("rejects invalid pagination limits", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets?limit=500");
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("rejects negative pagination offsets", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets?offset=-1");
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("rejects malformed resource UUIDs", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets/not-a-uuid");
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("INVALID_RESOURCE_ID");
+  });
+
+  it("protects media assets from unauthenticated access", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets");
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("AUTHENTICATION_REQUIRED");
+  });
+
+  it("blocks unauthenticated catalog creation", async () => {
+    const response = await request(app)
+      .post("/api/v1/catalog")
+      .send({
+        title: "Unauthorized assessment test",
+        category: "Testing"
+      });
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("AUTHENTICATION_REQUIRED");
+  });
+});
+
+
+========== TEST FILE: E:\StreamSphere\backend\tests\auth.test.js ==========
+import "dotenv/config";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import request from "supertest";
+import { randomUUID } from "node:crypto";
+import { app } from "../src/app.js";
+import { pool } from "../src/config/database.js";
+
+const enabled = Boolean(pool);
+const suite = enabled ? describe : describe.skip;
+
+suite("Authentication and authorization integration", () => {
+  const suffix = randomUUID();
+  const password = "StreamSphere-Test-Password-2026!";
+  const emailA = `assessment04-a-${suffix}@example.test`;
+  const emailB = `assessment04-b-${suffix}@example.test`;
+
+  let userA;
+  let userB;
+  let accessA;
+  let refreshA;
+  let contentId;
+  let playlistA;
+  let playlistB;
+
+  beforeAll(async () => {
+    const registerA = await request(app)
+      .post("/api/v1/auth/register")
+      .send({ email: emailA, password });
+
+    expect(registerA.status).toBe(201);
+    userA = registerA.body.data.user;
+    accessA = registerA.body.data.accessToken;
+    refreshA = registerA.body.data.refreshToken;
+
+    const registerB = await request(app)
+      .post("/api/v1/auth/register")
+      .send({ email: emailB, password });
+
+    expect(registerB.status).toBe(201);
+    userB = registerB.body.data.user;
+
+    const content = await pool.query(
+      `INSERT INTO content
+         (title, description, category, content_type, status)
+       VALUES ($1, '', 'Assessment', 'movie', 'published')
+       RETURNING id`,
+      [`Assessment ownership fixture ${suffix}`]
+    );
+    contentId = content.rows[0].id;
+
+    const firstPlaylist = await pool.query(
+      `INSERT INTO playlists (user_id, name)
+       VALUES ($1, $2) RETURNING id`,
+      [userA.id, `Owner playlist ${suffix}`]
+    );
+    playlistA = firstPlaylist.rows[0].id;
+
+    const secondPlaylist = await pool.query(
+      `INSERT INTO playlists (user_id, name)
+       VALUES ($1, $2) RETURNING id`,
+      [userB.id, `Other playlist ${suffix}`]
+    );
+    playlistB = secondPlaylist.rows[0].id;
+
+    await pool.query(
+      `INSERT INTO playlist_items (playlist_id, content_id)
+       VALUES ($1, $2), ($3, $2)`,
+      [playlistA, contentId, playlistB]
+    );
+
+    await pool.query(
+      `INSERT INTO subscriptions
+         (user_id, plan_code, status, starts_at, ends_at)
+       VALUES
+         ($1, 'assessment-test', 'active', NOW(), NOW() + INTERVAL '30 days'),
+         ($2, 'assessment-test', 'active', NOW(), NOW() + INTERVAL '30 days')`,
+      [userA.id, userB.id]
+    );
+  });
+
+  afterAll(async () => {
+    if (!pool) return;
+
+    if (userA?.id) {
+      await pool.query("DELETE FROM users WHERE id = $1", [userA.id]);
+    }
+
+    if (userB?.id) {
+      await pool.query("DELETE FROM users WHERE id = $1", [userB.id]);
+    }
+
+    if (contentId) {
+      await pool.query("DELETE FROM content WHERE id = $1", [contentId]);
+    }
+  });
+
+  it("registers a customer with a token pair and customer role", async () => {
+    expect(userA).toBeTruthy();
+    expect(userA.role).toBe("customer");
+    expect(accessA).toBeTruthy();
+    expect(refreshA).toBeTruthy();
+  });
+
+  it("rejects duplicate account registration", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/register")
+      .send({ email: emailA, password });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe("EMAIL_ALREADY_REGISTERED");
+  });
+
+  it("rejects weak registration passwords", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/register")
+      .send({
+        email: `weak-${suffix}@example.test`,
+        password: "weak"
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("authenticates the registered user", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: emailA.toUpperCase(), password });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.user.id).toBe(userA.id);
+    expect(response.body.data.accessToken).toBeTruthy();
+    expect(response.body.data.refreshToken).toBeTruthy();
+  });
+
+  it("rejects incorrect credentials", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: emailA, password: "Incorrect-Password-2026!" });
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("INVALID_CREDENTIALS");
+  });
+
+  it("returns the authenticated user's profile", async () => {
+    const response = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Authorization", `Bearer ${accessA}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.id).toBe(userA.id);
+    expect(response.body.data.email).toBe(emailA);
+    expect(response.body.data.role).toBe("customer");
+  });
+
+  it("rejects an invalid bearer token", async () => {
+    const response = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Authorization", "Bearer invalid.token.value");
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("INVALID_ACCESS_TOKEN");
+  });
+
+  it("rotates refresh tokens and rejects reuse of the old token", async () => {
+    const oldRefresh = refreshA;
+
+    const response = await request(app)
+      .post("/api/v1/auth/refresh")
+      .send({ refreshToken: oldRefresh });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.accessToken).toBeTruthy();
+    expect(response.body.data.refreshToken).toBeTruthy();
+    expect(response.body.data.refreshToken).not.toBe(oldRefresh);
+
+    refreshA = response.body.data.refreshToken;
+    accessA = response.body.data.accessToken;
+
+    const replay = await request(app)
+      .post("/api/v1/auth/refresh")
+      .send({ refreshToken: oldRefresh });
+
+    expect(replay.status).toBe(401);
+    expect(replay.body.error.code).toBe("INVALID_REFRESH_TOKEN");
+  });
+
+  it("allows a customer to list only their own playlists", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/playlists")
+      .set("Authorization", `Bearer ${accessA}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.some((row) => row.id === playlistA)).toBe(true);
+    expect(response.body.data.some((row) => row.id === playlistB)).toBe(false);
+  });
+
+  it("prevents a customer from reading another customer's playlist by ID", async () => {
+    const response = await request(app)
+      .get(`/api/v1/resources/playlists/${playlistB}`)
+      .set("Authorization", `Bearer ${accessA}`);
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("RESOURCE_NOT_FOUND");
+  });
+
+  it("allows a customer to list only playlist items belonging to their playlists", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/playlist-items")
+      .set("Authorization", `Bearer ${accessA}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.some((row) => row.playlist_id === playlistA)).toBe(true);
+    expect(response.body.data.some((row) => row.playlist_id === playlistB)).toBe(false);
+  });
+
+  it("allows a customer to retrieve an item using its composite key", async () => {
+    const response = await request(app)
+      .get(`/api/v1/resources/playlist-items/${playlistA}/${contentId}`)
+      .set("Authorization", `Bearer ${accessA}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.playlist_id).toBe(playlistA);
+    expect(response.body.data.content_id).toBe(contentId);
+  });
+
+  it("does not expose another customer's playlist item", async () => {
+    const response = await request(app)
+      .get(`/api/v1/resources/playlist-items/${playlistB}/${contentId}`)
+      .set("Authorization", `Bearer ${accessA}`);
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("RESOURCE_NOT_FOUND");
+  });
+
+  it("allows a customer to list only their own subscriptions", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/subscriptions")
+      .set("Authorization", `Bearer ${accessA}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBeGreaterThan(0);
+    expect(response.body.data.every((row) => row.user_id === userA.id)).toBe(true);
+  });
+
+  it("blocks customers from editor-only media resources", async () => {
+    const response = await request(app)
+      .get("/api/v1/resources/media-assets")
+      .set("Authorization", `Bearer ${accessA}`);
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("FORBIDDEN");
+  });
+
+  it("blocks customers from administrator-only identity checks", async () => {
+    const response = await request(app)
+      .get("/api/v1/admin/identity-check")
+      .set("Authorization", `Bearer ${accessA}`);
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("FORBIDDEN");
+  });
+
+  it("revokes the refresh token on logout", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/logout")
+      .send({ refreshToken: refreshA });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.loggedOut).toBe(true);
+
+    const refreshAgain = await request(app)
+      .post("/api/v1/auth/refresh")
+      .send({ refreshToken: refreshA });
+
+    expect(refreshAgain.status).toBe(401);
+    expect(refreshAgain.body.error.code).toBe("INVALID_REFRESH_TOKEN");
+  });
+});
+
+========== MIGRATION TRACKING TABLES ==========
+table_name
+schema_migrations
+(1 row)

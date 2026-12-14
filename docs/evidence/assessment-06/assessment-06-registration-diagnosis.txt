@@ -1,0 +1,5 @@
+﻿Assessment 06 registration diagnosis
+Generated: 2026-12-14T20:48:29.3534043+05:30
+Auth mount: True
+Recommendation mount: True
+Backend listener PID: 10496

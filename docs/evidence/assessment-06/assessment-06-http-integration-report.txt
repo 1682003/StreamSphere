@@ -1,0 +1,23 @@
+﻿STREAMSPHERE ASSESSMENT 06 - HTTP INTEGRATION
+Generated: 2026-12-14T20:47:09.0531209+05:30
+Test account: assessment06-bd7d00a03ecf@example.test
+Account password: intentionally not recorded
+FastAPI process started by this script: True
+
+
+Check                                          Result Detail                                            
+-----                                          ------ ------                                            
+Local configuration                            PASS   Required environment values loaded; secrets hidden
+FastAPI service startup and health             PASS   HTTP health endpoint checked at 127.0.0.1:18020   
+Express backend reachable                      PASS   Backend listener on port 4000                     
+Test account registration                      FAIL   HTTP 0                                            
+Test account login and JWT issuance            FAIL   HTTP 401; token value not displayed               
+Recommendations reject unauthenticated request PASS   HTTP 401, expected 401                            
+Recommendations reject invalid limit           FAIL   HTTP 401, expected 400                            
+Authenticated recommendation proxy             FAIL   HTTP 0                                            
+Direct FastAPI recommendation endpoint         FAIL   HTTP 0                                            
+
+
+
+PASSED: 4
+FAILED: 5

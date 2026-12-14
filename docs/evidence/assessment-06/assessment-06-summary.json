@@ -1,0 +1,20 @@
+﻿{
+    "assessment":  "06",
+    "project":  "StreamSphere",
+    "implementation":  "content-based recommendations using watch history and catalog metadata",
+    "endpoint":  "GET /v1/recommendations/me",
+    "authentication":  "HS256 JWT; shared issuer, audience, and access secret",
+    "database":  "Existing users, content, and watch_history tables",
+    "algorithm":  "watch-history-category-and-recency-v1",
+    "dependency_install_exit":  0,
+    "compilation_exit":  0,
+    "python_test_exit":  0,
+    "backend_regression_exit":  0,
+    "limitations":  [
+                        "Deterministic content-based baseline, not trained ML",
+                        "No collaborative filtering or embeddings",
+                        "Uses latest 500 published candidates and 100 recent history rows",
+                        "Existing database currently has zero published content and zero watch-history rows"
+                    ],
+    "generated_at":  "2026-12-14T20:32:01.0253411+05:30"
+}

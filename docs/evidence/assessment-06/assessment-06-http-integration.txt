@@ -1,0 +1,25 @@
+﻿STREAMSPHERE ASSESSMENT 06 - HTTP INTEGRATION
+Generated: 2026-12-14T21:30:12.6489310+05:30
+Registration HTTP: 201
+Login HTTP: NOT_REQUIRED
+Test email: assessment06-e81e440663f4@example.com
+Password: not recorded
+Token obtained: True
+Passed: 5
+Failed: 0
+
+RESULTS:
+
+Test                                           Status Expected Passed
+----                                           ------ -------- ------
+Recommendations reject unauthenticated request 401    401        True
+Authenticated user endpoint                    200    200        True
+Recommendation limit validation                400    400        True
+Express recommendation proxy                   200    200        True
+Direct FastAPI recommendation endpoint         200    200        True
+
+
+
+
+REGISTRATION RESPONSE:
+{"data":{"accessToken":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY3VzdG9tZXIiLCJpYXQiOjE3OTcyNjQwMDcsImV4cCI6MTc5NzI2NDkwNywiYXVkIjoic3RyZWFtc3BoZXJlLWNsaWVudCIsImlzcyI6InN0cmVhbXNwaGVyZS1hcGkiLCJzdWIiOiI4NjMyZjUzNS05MmY4LTRlY2EtYTFkNS0wYTRhZjQxMmYyMmEifQ.i34TF4YfiEDPs3lUcO2bkWiNbtiwUq0Q9t4wc_b9z58","refreshToken":"b04cb275d79bd6845b1d9b805602c6c4dd2c6dfe66f1109a0833675c9c14cc2cec4ea95e689dd91d63ea119e0c9640f4","tokenType":"Bearer","expiresIn":900,"user":{"id":"8632f535-92f8-4eca-a1d5-0a4af412f22a","email":"assessment06-e81e440663f4@example.com","role":"customer"}},"requestId":"7a55eed3-532d-4b24-970e-698ffbed3c9a"}

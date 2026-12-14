@@ -1,0 +1,34 @@
+BEGIN
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  ========== NEGATIVE CONSTRAINT TESTS ==========
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Temporary content and media parent records created.
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: content_title_nonempty_check
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: content_category_nonempty_check
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: media_assets_storage_key_nonempty_check
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: media_assets_mime_type_nonempty_check
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: processing_jobs_job_type_nonempty_check
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: processing_jobs_idempotency_key_nonempty_check
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: playlists_name_nonempty_check
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: subscriptions_plan_code_nonempty_check
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: playback_sessions_expiry_after_start_check
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: All nine hardening constraints rejected invalid values.
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  ========== FULL CRUD TESTS ==========
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Content INSERT / SELECT / UPDATE
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Media asset INSERT / SELECT / UPDATE
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Processing job INSERT / SELECT / UPDATE
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Playlist INSERT / SELECT / UPDATE
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Playlist item INSERT / SELECT / UPDATE
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Subscription INSERT / SELECT / UPDATE
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Playback session INSERT / SELECT / UPDATE
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Watch history INSERT / SELECT / UPDATE
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  ========== DELETE AND CASCADE TESTS ==========
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Content DELETE and dependent FK cascades
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Playlist DELETE
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  PASS: Subscription DELETE
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/assessment-03-final-comprehensive-test.sql:716: NOTICE:  ========== ALL TRANSACTIONAL ASSERTIONS PASSED ==========
+DO
+ROLLBACK
+            final_result             
+-------------------------------------
+ PASS: All test changes rolled back.
+(1 row)
+

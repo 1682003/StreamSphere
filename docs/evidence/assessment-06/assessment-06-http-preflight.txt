@@ -1,0 +1,110 @@
+﻿
+========== AUTH SOURCE: auth.js ==========
+import { registerSchema, loginSchema, refreshSchema } from "../validators/auth.js";
+registerUser,
+loginUser,
+rotateRefreshToken,
+revokeRefreshToken,
+import { requireAuth } from "../middleware/authenticate.js";
+router.post("/register", async (req, res, next) => {
+const parsed = registerSchema.safeParse(req.body);
+const result = await registerUser(parsed.data);
+router.post("/login", async (req, res, next) => {
+const parsed = loginSchema.safeParse(req.body);
+const result = await loginUser(parsed.data);
+router.post("/refresh", async (req, res, next) => {
+const result = await rotateRefreshToken(parsed.data.refreshToken);
+router.post("/logout", async (req, res, next) => {
+await revokeRefreshToken(parsed.data.refreshToken);
+router.get("/me", requireAuth, async (req, res, next) => {
+
+========== AUTH IMPLEMENTATION: \src\middleware\authenticate.js ==========
+32: payload = jwt.verify(match[1], getJwtSecret(), {
+34: issuer: "streamsphere-api",
+35: audience: "streamsphere-client"
+
+========== AUTH IMPLEMENTATION: \src\services\auth-service.js ==========
+2: import bcrypt from "bcryptjs";
+8: const BCRYPT_ROUNDS = 12;
+25: return jwt.sign(
+31: issuer: "streamsphere-api",
+32: audience: "streamsphere-client",
+33: expiresIn: ACCESS_TOKEN_SECONDS
+65: expiresIn: ACCESS_TOKEN_SECONDS,
+72: const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+76: `INSERT INTO users (email, password_hash, role)
+99: `SELECT id, email, password_hash, role, status
+108: ? await bcrypt.compare(password, user.password_hash)
+109: : await bcrypt.compare(
+
+========== BACKEND PACKAGE SCRIPTS ==========
+{
+    "dev":  "node --watch src/server.js",
+    "start":  "node src/server.js",
+    "test":  "vitest run",
+    "db:migrate":  "node src/db-migrate.js"
+}
+
+========== PYTHON STARTUP: \.venv\Lib\site-packages\annotated_doc\main.py ==========
+
+
+========== PYTHON STARTUP: \.venv\Lib\site-packages\dotenv\main.py ==========
+
+
+========== PYTHON STARTUP: \.venv\Lib\site-packages\pip\_internal\cli\main.py ==========
+
+
+========== PYTHON STARTUP: \.venv\Lib\site-packages\pip\_internal\main.py ==========
+
+
+========== PYTHON STARTUP: \.venv\Lib\site-packages\pydantic\v1\main.py ==========
+
+
+========== PYTHON STARTUP: \.venv\Lib\site-packages\pydantic\main.py ==========
+
+
+========== PYTHON STARTUP: \.venv\Lib\site-packages\uvicorn\main.py ==========
+host=host,
+port=port,
+reload=reload,
+host=host,
+port=port,
+reload=reload,
+
+========== PYTHON STARTUP: \.venv\Lib\site-packages\watchfiles\main.py ==========
+
+
+========== PYTHON STARTUP: \.venv\Lib\site-packages\watchfiles\run.py ==========
+
+
+========== PYTHON STARTUP: \.venv\Lib\site-packages\_pytest\main.py ==========
+self.ihook.pytest_collectreport(report=rep)
+matchnode.ihook.pytest_collectreport(report=rep)
+node.ihook.pytest_collectreport(report=rep)
+
+========== PYTHON STARTUP: \run.py ==========
+uvicorn.run(app, host="127.0.0.1", port=18020)
+
+========== PORT STATUS ==========
+
+ Port Listening ProcessId ProcessName
+ ---- --------- --------- -----------
+ 4000      True      9016 node       
+18020     False                      
+55432      True     24380 postgres   
+
+
+
+
+========== CONFIGURATION STATUS ==========
+
+
+BackendEnvExists                : True
+DatabaseUrlPresent              : True
+JwtSecretPresent                : True
+RecommendationServiceUrlPresent : False
+PythonExecutableExists          : True
+
+
+
+

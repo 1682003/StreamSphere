@@ -1,0 +1,29 @@
+﻿
+PASS: Database configuration
+Database URL loaded without displaying credentials
+
+FAIL: FastAPI app and route registration
+Traceback (most recent call last):
+  File "E:\StreamSphere\media-processing\assessment06_diagnostic.py", line 8, in check
+    result = fn()
+             ^^^^
+  File "E:\StreamSphere\media-processing\assessment06_diagnostic.py", line 20, in check_app
+    paths = sorted({route.path for route in app.routes})
+                    ^^^^^^^^^^
+AttributeError: '_IncludedRouter' object has no attribute 'path'
+
+
+FAIL: Recommendation scoring
+Traceback (most recent call last):
+  File "E:\StreamSphere\media-processing\assessment06_diagnostic.py", line 8, in check
+    result = fn()
+             ^^^^
+  File "E:\StreamSphere\media-processing\assessment06_diagnostic.py", line 33, in check_scoring
+    assert any("category" in reason.lower() for reason in reasons)
+AssertionError
+
+
+PASS: Recommendation router
+Recommendation router imported
+
+DIAGNOSTIC SUMMARY: 2/4 passed

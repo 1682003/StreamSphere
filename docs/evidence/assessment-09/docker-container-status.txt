@@ -1,0 +1,6 @@
+﻿NAME                              IMAGE                           COMMAND                  SERVICE            CREATED          STATUS                    PORTS
+streamsphere-backend-1            streamsphere-backend            "docker-entrypoint.sΓÇª"   backend            32 seconds ago   Up 21 seconds (healthy)   127.0.0.1:4001->4000/tcp
+streamsphere-frontend-1           streamsphere-frontend           "docker-entrypoint.sΓÇª"   frontend           5 minutes ago    Up 5 minutes (healthy)    127.0.0.1:3001->3000/tcp
+streamsphere-media-processing-1   streamsphere-media-processing   "uvicorn media_proceΓÇª"   media-processing   5 minutes ago    Up 5 minutes (healthy)    127.0.0.1:18021->18020/tcp
+streamsphere-postgres-1           postgres:16-alpine              "docker-entrypoint.sΓÇª"   postgres           5 minutes ago    Up 5 minutes (healthy)    5432/tcp
+streamsphere-redis-1              redis:7-alpine                  "docker-entrypoint.sΓÇª"   redis              5 minutes ago    Up 5 minutes (healthy)    6379/tcp

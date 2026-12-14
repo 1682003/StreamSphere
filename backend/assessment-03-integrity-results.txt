@@ -1,0 +1,32 @@
+    table_name     | rows 
+-------------------+------
+ content           |    3
+ media_assets      |    0
+ playback_sessions |    0
+ playlist_items    |    0
+ playlists         |    0
+ processing_jobs   |    0
+ subscriptions     |    0
+ watch_history     |    0
+(8 rows)
+
+ media_assets_without_content 
+------------------------------
+                            0
+(1 row)
+
+ playlist_items_without_playlist 
+---------------------------------
+                               0
+(1 row)
+
+ playlist_items_without_content 
+--------------------------------
+                              0
+(1 row)
+
+ watch_history_without_content 
+-------------------------------
+                             0
+(1 row)
+

@@ -1,0 +1,10 @@
+BEGIN
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/transactional-crud-test.sql:50: NOTICE:  PASS: Transactional UPDATE and READ verified.
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/transactional-crud-test.sql:50: NOTICE:  PASS: Content primary key exists.
+DO
+ROLLBACK
+               result                
+-------------------------------------
+ PASS: CRUD transaction rolled back.
+(1 row)
+

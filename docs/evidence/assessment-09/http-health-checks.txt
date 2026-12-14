@@ -1,0 +1,11 @@
+﻿
+Service           HTTP Result
+-------           ---- ------
+Backend health     200 PASS  
+Backend readiness  200 PASS  
+Media health       200 PASS  
+Media readiness    200 PASS  
+Frontend           200 PASS  
+
+
+

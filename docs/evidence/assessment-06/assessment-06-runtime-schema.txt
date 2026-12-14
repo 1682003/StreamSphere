@@ -1,0 +1,28 @@
+﻿  table_name   |   column_name    |        data_type         | is_nullable |        column_default         
+---------------+------------------+--------------------------+-------------+-------------------------------
+ content       | category         | character varying        | NO          | 
+ content       | content_type     | character varying        | NO          | 
+ content       | created_at       | timestamp with time zone | NO          | now()
+ content       | description      | text                     | NO          | ''::text
+ content       | duration_seconds | integer                  | YES         | 
+ content       | id               | uuid                     | NO          | gen_random_uuid()
+ content       | poster_url       | text                     | YES         | 
+ content       | release_year     | integer                  | YES         | 
+ content       | status           | character varying        | NO          | 'draft'::character varying
+ content       | title            | character varying        | NO          | 
+ content       | updated_at       | timestamp with time zone | NO          | now()
+ users         | created_at       | timestamp with time zone | NO          | now()
+ users         | email            | character varying        | NO          | 
+ users         | id               | uuid                     | NO          | gen_random_uuid()
+ users         | password_hash    | text                     | NO          | 
+ users         | role             | character varying        | NO          | 'customer'::character varying
+ users         | status           | character varying        | NO          | 'active'::character varying
+ users         | updated_at       | timestamp with time zone | NO          | now()
+ watch_history | completed        | boolean                  | NO          | false
+ watch_history | content_id       | uuid                     | NO          | 
+ watch_history | id               | uuid                     | NO          | gen_random_uuid()
+ watch_history | position_seconds | integer                  | NO          | 0
+ watch_history | updated_at       | timestamp with time zone | NO          | now()
+ watch_history | user_id          | uuid                     | NO          | 
+(24 rows)
+

@@ -1,0 +1,137 @@
+openapi: 3.1.0
+info:
+  title: StreamSphere API
+  version: 1.0.0
+  description: |
+    StreamSphere educational streaming platform API.
+    Database-backed endpoints require a configured PostgreSQL database.
+    Authentication and production authorization are implemented in later
+    security assessments and must not be assumed to exist yet.
+
+servers:
+  - url: http://127.0.0.1:4000/api/v1
+
+tags:
+  - name: Health
+  - name: Catalog
+  - name: Resources
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Application health
+      responses:
+        "200":
+          description: Application process is responding.
+
+  /ready:
+    get:
+      tags: [Health]
+      summary: Dependency readiness
+      responses:
+        "200":
+          description: Database is reachable.
+        "503":
+          description: Required database dependency is unavailable.
+
+  /catalog:
+    get:
+      tags: [Catalog]
+      summary: List catalog content
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        "200":
+          description: Catalog records.
+        "400":
+          description: Invalid pagination.
+
+  /catalog/{id}:
+    get:
+      tags: [Catalog]
+      summary: Get catalog content
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Content record.
+        "404":
+          description: Content not found.
+
+  /resources/{resource}:
+    get:
+      tags: [Resources]
+      summary: List a supported resource collection
+      description: |
+        Supported resource names:
+        media-assets, processing-jobs, subscriptions, playlists,
+        watch-history, playback-sessions, playlist-items.
+      parameters:
+        - name: resource
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Resource records.
+        "400":
+          description: Invalid pagination.
+        "404":
+          description: Unsupported resource.
+        "503":
+          description: Database unavailable.
+
+  /resources/{resource}/{id}:
+    get:
+      tags: [Resources]
+      summary: Retrieve one resource record
+      parameters:
+        - name: resource
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Resource record.
+        "400":
+          description: Invalid UUID.
+        "404":
+          description: Record not found.
+        "503":
+          description: Database unavailable.

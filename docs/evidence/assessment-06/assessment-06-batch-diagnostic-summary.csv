@@ -1,0 +1,7 @@
+﻿"Check","Result","ExitCode","Log"
+"Python-Diagnostic","FAIL","1","E:\StreamSphere\docs\evidence\assessment-06\Python-Diagnostic.txt"
+"Python-Compilation","PASS","0","E:\StreamSphere\docs\evidence\assessment-06\Python-Compilation.txt"
+"Python-All-Tests","PASS","0","E:\StreamSphere\docs\evidence\assessment-06\Python-All-Tests.txt"
+"Express-Route-Syntax","PASS","0","E:\StreamSphere\docs\evidence\assessment-06\Express-Route-Syntax.txt"
+"Backend-All-Tests","PASS","0","E:\StreamSphere\docs\evidence\assessment-06\Backend-All-Tests.txt"
+"Express integration source audit","FAIL","1","E:\StreamSphere\backend\src\app.js"

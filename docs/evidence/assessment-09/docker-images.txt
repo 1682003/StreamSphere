@@ -1,0 +1,4 @@
+﻿streamsphere-backend:latest               7194c37d5ab0        260MB           64MB   U    
+streamsphere-frontend:latest              796a31977e57        300MB         76.2MB   U    
+streamsphere-media-processing:latest      623c6719db29        929MB          243MB   U    
+streamsphere-migrate:latest               2fc86d0f16c7        260MB           64MB   U    

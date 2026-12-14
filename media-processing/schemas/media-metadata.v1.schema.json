@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://streamsphere.local/schemas/media-metadata.v1.schema.json",
+  "title": "StreamSphere Media Metadata",
+  "description": "Version 1 media metadata contract for StreamSphere educational test assets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "title",
+    "description",
+    "media_type",
+    "duration_seconds",
+    "language",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 5000
+    },
+    "media_type": {
+      "type": "string",
+      "enum": ["movie", "episode", "trailer", "clip"]
+    },
+    "duration_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "processing", "ready", "published", "archived"]
+    },
+    "release_date": {
+      "type": ["string", "null"],
+      "format": "date"
+    },
+    "genres": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "uniqueItems": true,
+      "maxItems": 20
+    },
+    "age_rating": {
+      "type": ["string", "null"],
+      "enum": ["U", "UA7+", "UA13+", "UA16+", "A", null]
+    },
+    "thumbnail_key": {
+      "type": ["string", "null"],
+      "maxLength": 500
+    },
+    "created_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    }
+  }
+}

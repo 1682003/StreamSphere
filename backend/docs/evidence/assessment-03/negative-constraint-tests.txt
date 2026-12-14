@@ -1,0 +1,8 @@
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/negative-constraint-tests.sql:49: NOTICE:  PASS: Empty title rejected by expected constraint.
+psql:E:/StreamSphere/backend/docs/evidence/assessment-03/negative-constraint-tests.sql:49: NOTICE:  PASS: Empty category rejected by expected constraint.
+DO
+                   result                   
+--------------------------------------------
+ PASS: Negative constraint tests completed.
+(1 row)
+

@@ -1,0 +1,8 @@
+﻿STREAMSPHERE ASSESSMENT 07 - PLAYBACK BASELINE AUDIT
+Generated: 2026-12-14T21:31:46.1230759+05:30
+
+PLAYBACK SOURCE FILES:
+E:\StreamSphere\docs\assessments\assessment-01-streaming-frontend.md
+
+ROUTE REGISTRATION:
+    service: "streamsphere-api",

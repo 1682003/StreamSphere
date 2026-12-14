@@ -1,0 +1,119 @@
+﻿
+========== PROJECT ==========
+Project: StreamSphere
+Root: E:\StreamSphere
+Timestamp: 2026-12-14T20:27:00.9330043+05:30
+
+========== TOP LEVEL ==========
+d----- .local-postgres
+d----- backend
+d----- docs
+d----- evidence
+d----- frontend
+d----- media-processing
+-a---- .gitignore
+
+========== PYTHON FILES ==========
+media-processing\benchmark.py
+media-processing\generate_sample.py
+media-processing\run.py
+media-processing\_bootstrap_assessment05.py
+media-processing\media_processing\api.py
+media-processing\media_processing\config.py
+media-processing\media_processing\jobs.py
+media-processing\media_processing\processor.py
+media-processing\media_processing\schemas.py
+media-processing\media_processing\__init__.py
+media-processing\tests\test_media_processing.py
+
+========== RECOMMENDATION REFERENCES ==========
+backend\docs\API.md:23: ## Catalog
+backend\docs\openapi.yaml:16: - name: Catalog
+backend\docs\evidence\assessment-03\assessment-03-column-default-inventory.sql:13: 'media_assets',
+backend\docs\evidence\assessment-03\assessment-03-final-after-counts.sql:3: (SELECT COUNT(*) FROM media_assets),
+backend\docs\evidence\assessment-03\assessment-03-final-baseline.sql:3: (SELECT COUNT(*) FROM media_assets),
+backend\docs\evidence\assessment-03\assessment-03-final-comprehensive-test.sql:55: INSERT INTO media_assets (
+backend\docs\evidence\assessment-03\ASSESSMENT-03-FINAL-REPORT.md:42: - media_assets
+backend\docs\evidence\assessment-03\assessment-03-final-schema-check.sql:13: 'idx_watch_history_content'
+backend\docs\evidence\assessment-03\corrected-final-verification.sql:13: 'idx_watch_history_content'
+backend\docs\evidence\assessment-03\final-object-verification.sql:11: 'idx_watch_history_content'
+backend\docs\evidence\assessment-03\foreign-key-integrity.sql:1: SELECT 'media_assets_without_content' AS check_name, COUNT(*) AS violations
+backend\docs\evidence\assessment-03\hardening-constraint-definitions.sql:11: 'media_assets_storage_key_nonempty_check',
+backend\docs\evidence\assessment-03\hardening-index-definitions.sql:11: 'idx_watch_history_content'
+backend\docs\evidence\assessment-03\object-counts.sql:7: 'idx_watch_history_content'
+backend\docs\evidence\assessment-03\post-hardening-restore-verification.sql:16: 'idx_watch_history_content'
+backend\docs\evidence\assessment-03\query-plan-analysis.sql:10: FROM media_assets
+backend\docs\evidence\assessment-03\verification.sql:12: 'idx_watch_history_content'
+backend\migrations\001_initial_schema.sql:32: CREATE TABLE IF NOT EXISTS media_assets (
+backend\migrations\002_media_database_hardening.sql:12: CREATE INDEX IF NOT EXISTS idx_watch_history_content
+backend\migrations\004_user_ownership_constraints.sql:13: ALTER TABLE watch_history
+backend\src\app.js:11: import catalogRoutes from "./routes/catalog.js";
+backend\src\routes\catalog.js:3: catalogQuerySchema,
+backend\src\routes\resources.js:9: table: "media_assets",
+backend\src\services\catalog-service.js:3: export async function listCatalog(filters) {
+backend\src\validators\catalog.js:3: export const catalogQuerySchema = z.object({
+backend\tests\api.test.js:40: it("rejects invalid catalog pagination", async () => {
+frontend\e2e\assessment-01.spec.ts:15: test("Home page renders catalog and featured content", async ({ page }) => {
+frontend\playwright-report\data\013689b05ef973128d2f55ddf127eec3b7e8b096.md:54: - generic [ref=e52]: Demo environment Â· Synthetic catalog
+frontend\playwright-report\data\1ec5de840f4752b0be0b0be4cbbb942181f0f4cf.md:54: - generic [ref=e52]: Demo environment Â· Synthetic catalog
+frontend\playwright-report\data\292a2f464c72e4b751ad367f065b1a27dd17b83f.md:9: - Name: assessment-01.spec.ts >> Discover navigation opens catalog
+frontend\playwright-report\data\53afad5cb6a21ed0d82247c69df57c19092b7769.md:9: - Name: assessment-01.spec.ts >> Search filters catalog results
+frontend\playwright-report\data\8bd3625418a52028e49706e55c196145d1b4fbe7.md:9: - Name: assessment-01.spec.ts >> Category filter changes catalog results
+frontend\playwright-report\data\91255ff542449ad9800e5f5cb72f1b3c13a7e265.md:49: - generic [ref=e52]: Demo environment Â· Synthetic catalog
+frontend\playwright-report\data\b787ebdba707884fc888fc4321bbf43a5b4dabba.md:54: - generic [ref=e52]: Demo environment Â· Synthetic catalog
+frontend\playwright-report\data\dd001223aaa5ed04e6445f0736334cab15088850.md:9: - Name: assessment-01.spec.ts >> Home page renders catalog and featured content
+frontend\src\app\page.tsx:9: import { catalog, categories, searchCatalog } from "@/lib/catalog";
+frontend\src\components\MediaCard.test.tsx:4: import { catalog } from "@/lib/catalog";
+frontend\src\components\MediaCard.tsx:67: <p className="card-meta">{item.year} · {item.genre} · {item.rating} ★</p>
+frontend\src\lib\catalog.test.ts:2: import { catalog, getMediaById, searchCatalog } from "./catalog";
+frontend\src\lib\catalog.ts:6: export const catalog: MediaItem[] = [
+frontend\src\types\media.ts:14: genre: string;
+docs\assessments\assessment-01-streaming-frontend.md:12: - Content discovery and catalog browsing.
+
+========== BACKEND MIGRATIONS ==========
+MIGRATION: 001_initial_schema.sql
+  CREATE TABLE IF NOT EXISTS content (
+  CREATE INDEX IF NOT EXISTS idx_content_published_created
+  CREATE INDEX IF NOT EXISTS idx_content_category_published
+  CREATE INDEX IF NOT EXISTS idx_content_title_search
+  CREATE TABLE IF NOT EXISTS media_assets (
+  CREATE INDEX IF NOT EXISTS idx_media_assets_content
+  CREATE TABLE IF NOT EXISTS processing_jobs (
+  CREATE INDEX IF NOT EXISTS idx_processing_jobs_status
+  CREATE TABLE IF NOT EXISTS subscriptions (
+  CREATE INDEX IF NOT EXISTS idx_subscriptions_user_active
+  CREATE TABLE IF NOT EXISTS playlists (
+  CREATE TABLE IF NOT EXISTS playlist_items (
+  CREATE TABLE IF NOT EXISTS watch_history (
+  CREATE TABLE IF NOT EXISTS playback_sessions (
+  CREATE INDEX IF NOT EXISTS idx_playback_sessions_user_active
+MIGRATION: 002_media_database_hardening.sql
+  CREATE INDEX IF NOT EXISTS idx_processing_jobs_asset_id
+  CREATE INDEX IF NOT EXISTS idx_playback_sessions_content
+  CREATE INDEX IF NOT EXISTS idx_playlist_items_content
+  CREATE INDEX IF NOT EXISTS idx_watch_history_content
+MIGRATION: 003_authentication_rbac.sql
+  CREATE TABLE users (
+  CREATE TABLE auth_refresh_tokens (
+  CREATE INDEX idx_auth_refresh_tokens_user_id
+  CREATE INDEX idx_auth_refresh_tokens_active
+  CREATE INDEX idx_users_role_status
+MIGRATION: 004_user_ownership_constraints.sql
+  CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id
+  CREATE INDEX IF NOT EXISTS idx_playlists_user_id
+  CREATE INDEX IF NOT EXISTS idx_watch_history_user_id
+  CREATE INDEX IF NOT EXISTS idx_playback_sessions_user_id
+
+========== ASSESSMENT 05 EVIDENCE ==========
+assessment-05-backend-regression.txt [48271 bytes]
+assessment-05-benchmark.txt [273 bytes]
+assessment-05-compile.txt [0 bytes]
+assessment-05-dependency-install.txt [6051 bytes]
+assessment-05-missing-files.txt [241 bytes]
+assessment-05-python-environment.txt [159 bytes]
+assessment-05-python-tests.txt [585 bytes]
+assessment-05-sample-generation.txt [64 bytes]
+assessment-05-summary.json [618 bytes]
+
+========== GIT STATUS ==========
+No .git directory exists at project root. Git status skipped; no repository initialized.

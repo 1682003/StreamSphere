@@ -1,0 +1,6 @@
+﻿postgres
+redis
+media-processing
+migrate
+backend
+frontend

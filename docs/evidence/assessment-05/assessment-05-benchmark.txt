@@ -1,0 +1,10 @@
+{
+  "benchmark": "media_metadata_inspection",
+  "iterations": 20,
+  "mean_ms": 3.069,
+  "median_ms": 2.191,
+  "min_ms": 1.63,
+  "max_ms": 14.309,
+  "asset": "benchmark_sample.png",
+  "note": "Synthetic local image benchmark, not a production throughput claim."
+}

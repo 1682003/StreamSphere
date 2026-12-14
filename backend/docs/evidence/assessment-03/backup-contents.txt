@@ -1,0 +1,61 @@
+;
+; Archive created at 2026-12-14 19:18:49
+;     dbname: streamsphere
+;     TOC Entries: 50
+;     Compression: gzip
+;     Dump Version: 1.16-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 19.0
+;     Dumped by pg_dump version: 19.0
+;
+;
+; Selected TOC Entries:
+;
+2; 3079 16396 EXTENSION - pgcrypto 
+5167; 0 0 COMMENT - EXTENSION pgcrypto 
+227; 1259 16434 TABLE public content streamsphere_app
+228; 1259 16461 TABLE public media_assets streamsphere_app
+234; 1259 16588 TABLE public playback_sessions streamsphere_app
+232; 1259 16546 TABLE public playlist_items streamsphere_app
+231; 1259 16533 TABLE public playlists streamsphere_app
+229; 1259 16486 TABLE public processing_jobs streamsphere_app
+226; 1259 16386 TABLE public schema_migrations streamsphere_app
+230; 1259 16516 TABLE public subscriptions streamsphere_app
+233; 1259 16565 TABLE public watch_history streamsphere_app
+5153; 0 16434 TABLE DATA public content streamsphere_app
+5154; 0 16461 TABLE DATA public media_assets streamsphere_app
+5160; 0 16588 TABLE DATA public playback_sessions streamsphere_app
+5158; 0 16546 TABLE DATA public playlist_items streamsphere_app
+5157; 0 16533 TABLE DATA public playlists streamsphere_app
+5155; 0 16486 TABLE DATA public processing_jobs streamsphere_app
+5152; 0 16386 TABLE DATA public schema_migrations streamsphere_app
+5156; 0 16516 TABLE DATA public subscriptions streamsphere_app
+5159; 0 16565 TABLE DATA public watch_history streamsphere_app
+4963; 2606 16457 CONSTRAINT public content content_pkey streamsphere_app
+4969; 2606 16477 CONSTRAINT public media_assets media_assets_pkey streamsphere_app
+4971; 2606 16479 CONSTRAINT public media_assets media_assets_storage_key_key streamsphere_app
+4992; 2606 16603 CONSTRAINT public playback_sessions playback_sessions_pkey streamsphere_app
+4985; 2606 16554 CONSTRAINT public playlist_items playlist_items_pkey streamsphere_app
+4981; 2606 16543 CONSTRAINT public playlists playlists_pkey streamsphere_app
+4983; 2606 16545 CONSTRAINT public playlists playlists_user_id_name_key streamsphere_app
+4974; 2606 16509 CONSTRAINT public processing_jobs processing_jobs_idempotency_key_key streamsphere_app
+4976; 2606 16507 CONSTRAINT public processing_jobs processing_jobs_pkey streamsphere_app
+4961; 2606 16395 CONSTRAINT public schema_migrations schema_migrations_pkey streamsphere_app
+4979; 2606 16531 CONSTRAINT public subscriptions subscriptions_pkey streamsphere_app
+4987; 2606 16580 CONSTRAINT public watch_history watch_history_pkey streamsphere_app
+4989; 2606 16582 CONSTRAINT public watch_history watch_history_user_id_content_id_key streamsphere_app
+4964; 1259 16459 INDEX public idx_content_category_published streamsphere_app
+4965; 1259 16458 INDEX public idx_content_published_created streamsphere_app
+4966; 1259 16460 INDEX public idx_content_title_search streamsphere_app
+4967; 1259 16485 INDEX public idx_media_assets_content streamsphere_app
+4990; 1259 16609 INDEX public idx_playback_sessions_user_active streamsphere_app
+4972; 1259 16515 INDEX public idx_processing_jobs_status streamsphere_app
+4977; 1259 16532 INDEX public idx_subscriptions_user_active streamsphere_app
+4993; 2606 16480 FK CONSTRAINT public media_assets media_assets_content_id_fkey streamsphere_app
+4998; 2606 16604 FK CONSTRAINT public playback_sessions playback_sessions_content_id_fkey streamsphere_app
+4995; 2606 16560 FK CONSTRAINT public playlist_items playlist_items_content_id_fkey streamsphere_app
+4996; 2606 16555 FK CONSTRAINT public playlist_items playlist_items_playlist_id_fkey streamsphere_app
+4994; 2606 16510 FK CONSTRAINT public processing_jobs processing_jobs_asset_id_fkey streamsphere_app
+4997; 2606 16583 FK CONSTRAINT public watch_history watch_history_content_id_fkey streamsphere_app

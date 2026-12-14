@@ -1,0 +1,22 @@
+﻿.local-postgres/
+**/node_modules/
+**/.env
+**/.env.*
+!**/.env.example
+**/coverage/
+**/*.log
+**/playwright-report/
+**/test-results/
+
+# Python virtual environments
+**/.venv/
+**/venv/
+**/env/
+
+# Python generated files
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+*.pyc
+*.pyo
+
